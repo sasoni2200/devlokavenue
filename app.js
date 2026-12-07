@@ -782,20 +782,44 @@ document.addEventListener('DOMContentLoaded', () => {
     welcomeInlineOpts
   );
 
+  const appendThinking = () => {
+    const div = document.createElement('div');
+    div.className = 'chat-msg bot chat-thinking';
+    div.innerHTML = `
+      <svg class="chat-crystal" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="crystalGrad" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#7c3aed"/>
+            <stop offset="100%" stop-color="#06b6d4"/>
+          </linearGradient>
+        </defs>
+        <path d="M12 2L19 9L12 22L5 9L12 2Z" fill="url(#crystalGrad)" fill-opacity="0.88" stroke="#ffffff" stroke-width="1"/>
+        <path d="M12 2L12 22M5 9H19" stroke="rgba(255,255,255,0.65)" stroke-width="0.9"/>
+      </svg>
+      <span class="typing-dots" aria-label="Thinking"><span></span><span></span><span></span></span>
+    `;
+    chatMessages.appendChild(div);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+    return div;
+  };
+
   const handleQuery = (raw, displayLabel = null) => {
     const query = raw.trim();
     if (!query) return;
 
     if (query === '__menu__') {
       appendMsg('Start Over', 'user');
+      const thinkingEl = appendThinking();
       setTimeout(() => {
+        thinkingEl.remove();
         appendMsg('Where are you at right now? Pick an option below:', 'bot', null, welcomeInlineOpts);
         renderChips(defaultChips);
-      }, 150);
+      }, 500);
       return;
     }
 
     appendMsg(displayLabel || query, 'user');
+    const thinkingEl = appendThinking();
 
     const lower = query.toLowerCase();
     const match = knowledgeBase.find((entry) =>
@@ -803,6 +827,7 @@ document.addEventListener('DOMContentLoaded', () => {
     );
 
     setTimeout(() => {
+      thinkingEl.remove();
       if (match) {
         appendMsg(
           match.answer,
@@ -822,7 +847,7 @@ document.addEventListener('DOMContentLoaded', () => {
           { label: '← Start Over', q: '__menu__' },
         ]);
       }
-    }, 200);
+    }, 500);
   };
 
   chatForm.addEventListener('submit', (e) => {
