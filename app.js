@@ -216,6 +216,26 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
+  // 4b. Animated Continuous Marquee & Floating Elements
+  const marqueeTrack = document.querySelector('.marquee-track');
+  if (marqueeTrack) {
+    marqueeTrack.innerHTML += marqueeTrack.innerHTML;
+    gsap.to(marqueeTrack, {
+      xPercent: -50,
+      duration: 28,
+      ease: 'none',
+      repeat: -1,
+    });
+  }
+
+  gsap.to('.hero-visual', {
+    y: -8,
+    duration: 3.4,
+    repeat: -1,
+    yoyo: true,
+    ease: 'sine.inOut',
+  });
+
   // 5. Generic Category Filter (Case Studies & Services)
   document.querySelectorAll('.filter-bar').forEach((bar) => {
     const targetSelector = bar.dataset.target || '.case-card';
