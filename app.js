@@ -430,12 +430,12 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 7. Floating Website-Scoped Chatbot with Status Onboarding, Deep-Dive Chips & WhatsApp Fallback
+  // 7. Floating Website-Scoped Chatbot (Devi.ai) with Personality, Status Onboarding & WhatsApp Fallback
   const knowledgeBase = [
     {
       keywords: ['starting a new company', 'new company', 'new startup'],
       answer:
-        'Exciting! Launching strong matters. What do you need first for your new company?',
+        "Love that energy! Starting a new company is the best time to get your brand and web presence right from day one. What should we tackle first?",
       inlineOpts: [
         { label: 'Brand Identity & Logo', q: 'Tell me about Brand Identity and Logo design' },
         { label: 'First Business Website', q: 'Tell me about Websites and Branding' },
@@ -452,7 +452,7 @@ document.addEventListener('DOMContentLoaded', () => {
     {
       keywords: ['already established', 'established'],
       answer:
-        'Great! Established businesses usually partner with us to scale, modernize, or automate. Which area is your top priority?',
+        "Awesome — scaling an established business is my favorite kind of challenge! Which upgrade will move the needle most for you right now?",
       inlineOpts: [
         { label: 'SaaS Product or B2B Portal', q: 'Tell me about SaaS & B2B portals' },
         { label: 'Custom AI Tools & Chatbots', q: 'Tell me about Custom AI tools and agents' },
@@ -469,7 +469,7 @@ document.addEventListener('DOMContentLoaded', () => {
     {
       keywords: ['already built something', 'need an upgrade', 'upgrade', 'redesign'],
       answer:
-        "Got it — let's level up what you already have! What needs an upgrade right now?",
+        "Smart move — leveling up what you already have saves time and boosts conversions fast. What's first on your upgrade list?",
       inlineOpts: [
         { label: 'UI/UX & Modern Website Redesign', q: 'Tell me about Websites and Branding' },
         { label: 'Speed, Technical SEO & GEO (llms.txt)', q: 'Tell me about SEO and GEO optimization' },
@@ -486,7 +486,7 @@ document.addEventListener('DOMContentLoaded', () => {
     {
       keywords: ['new to digital', 'scratch', 'never done', 'start from zero', 'completely new', 'beginner'],
       answer:
-        "You're in safe hands — zero tech jargon here. We handle domain setup, logo, website, WhatsApp ordering, and Google visibility end-to-end. What would you like to know?",
+        "Zero tech jargon, I promise! We've helped plenty of business owners go from completely offline to taking orders on WhatsApp. We handle domain, logo, website, and Google visibility end-to-end.",
       inlineOpts: [
         { label: 'What do I need to start?', q: 'What do I need to provide to get started?' },
         { label: 'How fast can we launch?', q: 'How fast can my first website go live?' },
@@ -629,8 +629,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const fab = document.createElement('button');
   fab.className = 'chatbot-fab';
-  fab.setAttribute('aria-label', 'Open Devlok Avenue AI Assistant');
-  fab.innerHTML = `<i data-lucide="bot" style="width:18px;height:18px;"></i> Ask AI`;
+  fab.setAttribute('aria-label', 'Ask Devi.ai');
+  fab.innerHTML = `<i data-lucide="bot" style="width:18px;height:18px;"></i> Ask Devi.ai`;
 
   const panel = document.createElement('div');
   panel.className = 'chatbot-panel';
@@ -641,8 +641,8 @@ document.addEventListener('DOMContentLoaded', () => {
           <i data-lucide="bot" style="width:17px;height:17px;"></i>
         </span>
         <div>
-          <span>Devlok AI Assistant</span>
-          <span class="chatbot-sub">● Online · Website &amp; Services</span>
+          <span>Devi.ai</span>
+          <span class="chatbot-sub">● Online · Devlok Avenue Strategist</span>
         </div>
       </div>
       <button class="chatbot-close" id="chatClose" aria-label="Close Chat">
@@ -650,14 +650,9 @@ document.addEventListener('DOMContentLoaded', () => {
       </button>
     </div>
     <div class="chatbot-messages" id="chatMessages"></div>
-    <div class="chatbot-chips" id="chatChips">
-      <button type="button" class="chat-chip" data-q="What services do you offer?">Services</button>
-      <button type="button" class="chat-chip" data-q="Tell me about B2B & SaaS case studies">B2B &amp; SaaS</button>
-      <button type="button" class="chat-chip" data-q="Who is the founder?">About Founder</button>
-      <button type="button" class="chat-chip" data-q="How can I contact or order?">Contact &amp; Order</button>
-    </div>
+    <div class="chatbot-chips" id="chatChips"></div>
     <form class="chatbot-input-row" id="chatForm">
-      <input type="text" class="chatbot-input" id="chatInput" placeholder="Ask about Devlok Avenue..." autocomplete="off" />
+      <input type="text" class="chatbot-input" id="chatInput" placeholder="Ask Devi.ai anything..." autocomplete="off" />
       <button type="submit" class="chatbot-send" aria-label="Send">
         <i data-lucide="send" style="width:16px;height:16px;"></i>
       </button>
@@ -670,17 +665,17 @@ document.addEventListener('DOMContentLoaded', () => {
     icons: { Bot, X, Send },
   });
 
-  // Page-aware intriguing teaser bubble above the AI button
+  // Page-aware intriguing teaser bubble above Devi.ai button
   const path = window.location.pathname.toLowerCase();
-  let teaserText = 'New to digital or scaling a SaaS? Ask me how we launch in days!';
+  let teaserText = "Hey, I'm Devi.ai! New to digital or scaling a SaaS? Ask me how we launch in days!";
   if (path.includes('services')) {
-    teaserText = 'Not sure which service fits? Ask me in 10 seconds →';
+    teaserText = "Hey, I'm Devi.ai — not sure which service fits? Ask me in 10 seconds →";
   } else if (path.includes('case-studies')) {
-    teaserText = 'Curious how we cut FinTech turnaround by 42%? Ask me!';
+    teaserText = "Hi! I'm Devi.ai — curious how we cut FinTech turnaround by 42%? Ask me!";
   } else if (path.includes('about')) {
-    teaserText = '8+ years since 2017 — ask about our global studio & process!';
+    teaserText = "Hey, I'm Devi.ai! 8+ years since 2017 — ask me about our global studio!";
   } else if (path.includes('contact')) {
-    teaserText = 'Want an instant quote or 1:1 call link? Tap to chat!';
+    teaserText = "Hi, I'm Devi.ai! Want an instant quote or 1:1 call link? Tap to chat!";
   }
 
   const teaser = document.createElement('div');
@@ -776,7 +771,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Initial welcome message asking user's current status with clickable options
   appendMsg(
-    'Welcome to Devlok Avenue (Since 2017)! Where are you at right now so I can guide you best?',
+    "Hey there! I'm Devi.ai, your digital strategist at Devlok Avenue (Since 2017). Where are you at right now so I can guide you best?",
     'bot',
     null,
     welcomeInlineOpts
@@ -838,7 +833,7 @@ document.addEventListener('DOMContentLoaded', () => {
         renderChips(match.chips || defaultChips);
       } else {
         appendMsg(
-          `Great question about "${query}"! I'm focused on Devlok Avenue's core website info, so our team will give you the exact answer directly. Tap below to send "${query}" straight to our WhatsApp:`,
+          `Ooh, great question about "${query}"! I'm trained on Devlok Avenue's core services, so I'll hand this straight to my human team for the exact answer. Tap below to send "${query}" directly to our WhatsApp:`,
           'bot',
           `I have a question from your website: "${query}"`
         );
