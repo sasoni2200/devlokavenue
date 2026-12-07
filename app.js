@@ -285,6 +285,63 @@ document.addEventListener('DOMContentLoaded', () => {
     ease: 'sine.inOut',
   });
 
+  // 4c. 3D Graphical Elements Motion & Responsive Card 3D Tilt
+  if (document.querySelector('.geo-3d-cube')) {
+    gsap.to('.geo-3d-cube', {
+      rotateX: 360,
+      rotateY: 360,
+      duration: 18,
+      repeat: -1,
+      ease: 'none',
+    });
+  }
+  if (document.querySelector('.geo-3d-ring')) {
+    gsap.to('.geo-3d-ring', {
+      rotateX: 58,
+      rotateY: -25,
+      rotateZ: 360,
+      duration: 16,
+      repeat: -1,
+      ease: 'none',
+    });
+  }
+  if (document.querySelector('.geo-3d-orb')) {
+    gsap.to('.geo-3d-orb', {
+      y: -18,
+      x: -6,
+      scale: 1.08,
+      duration: 3.2,
+      repeat: -1,
+      yoyo: true,
+      ease: 'sine.inOut',
+    });
+  }
+
+  if (window.matchMedia('(pointer: fine)').matches) {
+    document.querySelectorAll('.hover-lift').forEach((card) => {
+      card.addEventListener('mousemove', (e) => {
+        const r = card.getBoundingClientRect();
+        const rx = ((e.clientY - r.top) / r.height - 0.5) * -6;
+        const ry = ((e.clientX - r.left) / r.width - 0.5) * 6;
+        gsap.to(card, {
+          rotateX: rx,
+          rotateY: ry,
+          transformPerspective: 900,
+          duration: 0.35,
+          ease: 'power2.out',
+        });
+      });
+      card.addEventListener('mouseleave', () => {
+        gsap.to(card, {
+          rotateX: 0,
+          rotateY: 0,
+          duration: 0.5,
+          ease: 'expo.out',
+        });
+      });
+    });
+  }
+
   // 5. Generic Category Filter (Case Studies & Services)
   document.querySelectorAll('.filter-bar').forEach((bar) => {
     const targetSelector = bar.dataset.target || '.case-card';
