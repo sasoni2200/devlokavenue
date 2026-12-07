@@ -766,7 +766,7 @@ document.addEventListener('DOMContentLoaded', () => {
       link.href = `https://wa.me/919131685929?text=${encodeURIComponent(`Hi Devlok Avenue! ${waQuery}`)}`;
       link.target = '_blank';
       link.rel = 'noopener noreferrer';
-      link.textContent = 'Connect on WhatsApp (+919131685929) →';
+      link.textContent = 'Send to WhatsApp (+919131685929) →';
       div.appendChild(document.createElement('br'));
       div.appendChild(link);
     }
@@ -813,9 +813,9 @@ document.addEventListener('DOMContentLoaded', () => {
         renderChips(match.chips || defaultChips);
       } else {
         appendMsg(
-          "I only have information about Devlok Avenue's website, services, and B2B/SaaS solutions. Tap below to send this directly to our WhatsApp!",
+          `Great question about "${query}"! I'm focused on Devlok Avenue's core website info, so our team will give you the exact answer directly. Tap below to send "${query}" straight to our WhatsApp:`,
           'bot',
-          `Question from website: ${query}`
+          `I have a question from your website: "${query}"`
         );
         renderChips([
           { label: 'Book 1:1 Call', q: 'I want to book a free 1:1 call' },
