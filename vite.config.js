@@ -7,6 +7,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: resolve(__dirname, 'index.html'),
+        services: resolve(__dirname, 'services.html'),
         about: resolve(__dirname, 'about.html'),
         caseStudies: resolve(__dirname, 'case-studies.html'),
         contact: resolve(__dirname, 'contact.html'),

@@ -11,7 +11,8 @@
 
 ## Pages
 
-- [Home](https://devlokavenue.in/): Agency overview, core creative & digital services, social links, and direct contact channels.
+- [Home](https://devlokavenue.in/): Agency overview, beginner-friendly digital starter guide, core services, and 1:1 call booking.
+- [Services & Solutions](https://devlokavenue.in/services.html): Full-stack creative, web, SaaS, AI tools, and integration services with beginner starter roadmap.
 - [B2B & SaaS Case Studies](https://devlokavenue.in/case-studies.html): Anonymized, NDA-protected B2B platforms, FinTech underwriting portals, AI workflow command centers, wholesale ordering suites, and white-label SaaS solutions.
 - [About Us & Founder](https://devlokavenue.in/about.html): Studio story since 2017, design + engineering capabilities, and founder Sagar Soni.
 - [Contact Us](https://devlokavenue.in/contact.html): Direct WhatsApp (+919131685929), phone call (+919131685929), and email (devlokavenue@gmail.com).

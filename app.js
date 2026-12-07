@@ -430,43 +430,138 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 7. Floating Website-Scoped Chatbot with WhatsApp Fallback
+  // 7. Floating Website-Scoped Chatbot with Dynamic Deep-Dive Chips & WhatsApp Fallback
   const knowledgeBase = [
     {
-      keywords: ['service', 'services', 'offer', 'design', 'logo', 'graphic', 'website', 'web', 'video', 'edit', 'social', 'marketing', 'product', 'ecommerce', 'ui', 'ux', 'seo'],
+      keywords: ['new to digital', 'scratch', 'never done', 'start from zero', 'what do i need', 'beginner'],
       answer:
-        'Since 2017, Devlok Avenue offers full-stack agency solutions across 3 pillars: (1) Brand, UI/UX & Video Production, (2) Websites, E-Commerce & SaaS Products, and (3) Custom AI Tools, API/Webhook Integrations & SEO/Growth.',
+        'Never built anything digital before? We handle everything end-to-end: domain setup, logo, website, WhatsApp ordering, and Google visibility — zero tech jargon required.',
+      chips: [
+        { label: 'What do I need to start?', q: 'What do I need to provide to get started?' },
+        { label: 'Timeline & Launch', q: 'How fast can my first website go live?' },
+        { label: 'Book 1:1 Starter Call', q: 'I want to book a free 1:1 starter call' },
+        { label: '← Main Menu', q: '__menu__' },
+      ],
     },
     {
-      keywords: ['ai', 'bot', 'agent', 'rag', 'automation', 'integration', 'integrations', 'api', 'webhook', 'crm', 'n8n', 'zapier', 'razorpay', 'stripe'],
+      keywords: ['provide', 'need to start', 'how fast', 'timeline', 'launch'],
       answer:
-        'We build custom AI tools (RAG knowledge bots, multi-agent workflows, AI lead qualifiers) and seamless integrations (WhatsApp Business API, Stripe/Razorpay, HubSpot/Zoho CRM, n8n/Make, and custom REST/GraphQL webhooks).',
+        'Just share your business name, what you sell, and your contact number on a 15-min 1:1 call. Most starter websites & brand kits launch within days!',
+      chips: [
+        { label: 'Book Free 1:1 Call', q: 'I want to book a free 1:1 call' },
+        { label: 'Explore Services', q: 'What services do you offer?' },
+        { label: '← Main Menu', q: '__menu__' },
+      ],
     },
     {
-      keywords: ['b2b', 'saas', 'case', 'study', 'studies', 'portal', 'enterprise', 'fintech', 'dashboard'],
+      keywords: ['service', 'services', 'offer', 'explore'],
       answer:
-        'We build anonymized, NDA-protected B2B & SaaS solutions including FinTech underwriting portals, Multi-Agent AI command centers, B2B wholesale ordering suites, and white-label analytics platforms. Check our Case Studies page for details!',
+        'Since 2017, Devlok Avenue offers full-stack solutions across 3 pillars: Brand/UI/UX/Video, Web/E-Commerce/SaaS, and Custom AI Tools, Integrations & SEO.',
+      chips: [
+        { label: 'SaaS & B2B Portals', q: 'Tell me about SaaS & B2B portals' },
+        { label: 'Custom AI & Agents', q: 'Tell me about Custom AI tools and agents' },
+        { label: 'Websites & Branding', q: 'Tell me about Websites and Branding' },
+        { label: 'API & CRM Integrations', q: 'Tell me about API and CRM integrations' },
+        { label: '← Main Menu', q: '__menu__' },
+      ],
+    },
+    {
+      keywords: ['ai', 'bot', 'agent', 'rag', 'copilot'],
+      answer:
+        'We build domain-scoped RAG chatbots, AI lead-qualification copilots, and multi-agent workflow centers trained strictly on your business data.',
+      chips: [
+        { label: 'AI Chatbot for My Site', q: 'How does an AI chatbot for my website work?' },
+        { label: 'WhatsApp AI Automation', q: 'Can you connect AI to WhatsApp?' },
+        { label: 'Book AI Discovery Call', q: 'I want to book a 1:1 call for Custom AI' },
+        { label: '← Main Menu', q: '__menu__' },
+      ],
+    },
+    {
+      keywords: ['integration', 'integrations', 'api', 'webhook', 'crm', 'n8n', 'zapier', 'razorpay', 'stripe', 'connect ai'],
+      answer:
+        'We integrate WhatsApp Business API, Razorpay/Stripe payments, HubSpot/Zoho CRM, n8n/Make/Zapier automations, and custom REST/GraphQL pipelines.',
+      chips: [
+        { label: 'Book Integration Call', q: 'I want to book a 1:1 call for Integrations' },
+        { label: 'See B2B Case Studies', q: 'Tell me about B2B & SaaS case studies' },
+        { label: '← Main Menu', q: '__menu__' },
+      ],
+    },
+    {
+      keywords: ['b2b', 'saas', 'case', 'study', 'studies', 'portal', 'enterprise', 'fintech', 'dashboard', 'white-label'],
+      answer:
+        'We engineer multi-tenant SaaS MVPs, FinTech underwriting portals, B2B wholesale ordering suites, and white-label analytics platforms with RBAC and billing.',
+      chips: [
+        { label: 'FinTech & CRM Systems', q: 'What FinTech and CRM systems have you built?' },
+        { label: 'Request Live Demo', q: 'I want to request a live demo or 1:1 call' },
+        { label: '← Main Menu', q: '__menu__' },
+      ],
+    },
+    {
+      keywords: ['fintech', 'crm systems', 'built'],
+      answer:
+        'Our anonymized case studies include an underwriting portal that cut loan turnaround by 42%, an omnichannel B2B ordering suite (+68% self-serve orders), and an automated WhatsApp CRM.',
+      chips: [
+        { label: 'Book 1:1 Call', q: 'I want to book a free 1:1 call' },
+        { label: '← Main Menu', q: '__menu__' },
+      ],
+    },
+    {
+      keywords: ['design', 'logo', 'graphic', 'website', 'web', 'video', 'edit', 'social', 'branding', 'seo'],
+      answer:
+        'We craft brand guidelines, Figma design systems, Apple-smooth GSAP + Lenis websites, high-retention Reels/YouTube edits, and technical SEO + GEO (llms.txt).',
+      chips: [
+        { label: 'New to Digital?', q: 'I am new to digital and want to start from zero' },
+        { label: 'Book Free 1:1 Call', q: 'I want to book a free 1:1 call' },
+        { label: '← Main Menu', q: '__menu__' },
+      ],
     },
     {
       keywords: ['founder', 'owner', 'sagar', 'soni', 'about', 'who', '2017', 'since'],
       answer:
-        'Devlok Avenue (est. 2017 in Champa, Chhattisgarh) is founded and led by Sagar Soni, overseeing brand design, web development, B2B/SaaS solutions, and creative direction.',
+        'Devlok Avenue (est. 2017 in Champa, Chhattisgarh) is founded and led by Sagar Soni, overseeing brand design, web engineering, B2B/SaaS solutions, and creative direction.',
+      chips: [
+        { label: 'Explore Services', q: 'What services do you offer?' },
+        { label: 'Book 1:1 Call', q: 'I want to book a free 1:1 call' },
+        { label: '← Main Menu', q: '__menu__' },
+      ],
     },
     {
-      keywords: ['contact', 'email', 'mail', 'call', 'phone', 'whatsapp', 'number', 'order', 'hire', 'quote', 'price', 'pricing'],
+      keywords: ['1:1', 'call', 'demo', 'book', 'schedule', 'contact', 'email', 'mail', 'phone', 'whatsapp', 'number', 'order', 'hire', 'quote', 'price', 'pricing'],
       answer:
-        'You can reach Devlok Avenue directly via WhatsApp or Call at +919131685929, or email devlokavenue@gmail.com. Visit Contact Us for one-tap links!',
+        'Book a free 15-minute 1:1 discovery call at +919131685929, message us on WhatsApp (+919131685929), or email devlokavenue@gmail.com for a custom quote.',
+      waDirect: true,
+      chips: [
+        { label: 'What happens on the call?', q: 'What happens on the 1:1 discovery call?' },
+        { label: 'Explore Services', q: 'What services do you offer?' },
+        { label: '← Main Menu', q: '__menu__' },
+      ],
     },
     {
-      keywords: ['social', 'youtube', 'instagram', 'facebook', 'contra', 'linkedin'],
+      keywords: ['what happens'],
       answer:
-        'Follow Devlok Avenue on YouTube (@devlokavenue), Instagram (@devlok_av), Facebook (devlokav), and Contra (contra.com/devlokavenue).',
+        'On the 15-minute 1:1 call, we listen to your goals, recommend the simplest roadmap (zero jargon), and share clear pricing and launch timelines.',
+      waDirect: true,
+      chips: [
+        { label: 'New to Digital?', q: 'I am new to digital and want to start from zero' },
+        { label: '← Main Menu', q: '__menu__' },
+      ],
     },
     {
-      keywords: ['location', 'where', 'address', 'champa', 'chhattisgarh', 'india'],
+      keywords: ['social', 'youtube', 'instagram', 'facebook', 'contra', 'linkedin', 'location', 'where', 'champa'],
       answer:
-        'Devlok Avenue is based at Sonar Para, Near Bitawan Jewellers, Champa, Chhattisgarh, India — serving clients everywhere.',
+        'Based in Champa, Chhattisgarh, India. Follow @devlokavenue on YouTube, @devlok_av on Instagram, devlokav on Facebook, and contra.com/devlokavenue.',
+      chips: [
+        { label: 'Book 1:1 Call', q: 'I want to book a free 1:1 call' },
+        { label: '← Main Menu', q: '__menu__' },
+      ],
     },
+  ];
+
+  const defaultChips = [
+    { label: 'New to Digital?', q: 'I am new to digital and want to start from zero' },
+    { label: 'Services', q: 'What services do you offer?' },
+    { label: 'B2B & SaaS', q: 'Tell me about B2B & SaaS case studies' },
+    { label: 'Book 1:1 Call', q: 'I want to book a free 1:1 call' },
   ];
 
   const fab = document.createElement('button');
@@ -517,9 +612,24 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   const chatMessages = panel.querySelector('#chatMessages');
+  const chatChips = panel.querySelector('#chatChips');
   const chatInput = panel.querySelector('#chatInput');
   const chatForm = panel.querySelector('#chatForm');
   const chatClose = panel.querySelector('#chatClose');
+
+  const renderChips = (chips) => {
+    chatChips.innerHTML = '';
+    chips.forEach((c) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'chat-chip';
+      btn.textContent = c.label;
+      btn.addEventListener('click', () => handleQuery(c.q, c.label));
+      chatChips.appendChild(btn);
+    });
+  };
+
+  renderChips(defaultChips);
 
   const toggleChat = (forceOpen) => {
     const isOpen = typeof forceOpen === 'boolean' ? forceOpen : !panel.classList.contains('open');
@@ -540,10 +650,10 @@ document.addEventListener('DOMContentLoaded', () => {
     if (waQuery) {
       const link = document.createElement('a');
       link.className = 'chat-wa-btn';
-      link.href = `https://wa.me/919131685929?text=${encodeURIComponent(`Hi Devlok Avenue! Question from website: ${waQuery}`)}`;
+      link.href = `https://wa.me/919131685929?text=${encodeURIComponent(`Hi Devlok Avenue! ${waQuery}`)}`;
       link.target = '_blank';
       link.rel = 'noopener noreferrer';
-      link.textContent = 'Ask on WhatsApp (+919131685929) →';
+      link.textContent = 'Connect on WhatsApp (+919131685929) →';
       div.appendChild(document.createElement('br'));
       div.appendChild(link);
     }
@@ -551,10 +661,20 @@ document.addEventListener('DOMContentLoaded', () => {
     chatMessages.scrollTop = chatMessages.scrollHeight;
   };
 
-  const handleQuery = (raw) => {
+  const handleQuery = (raw, displayLabel = null) => {
     const query = raw.trim();
     if (!query) return;
-    appendMsg(query, 'user');
+
+    if (query === '__menu__') {
+      appendMsg('Main Menu', 'user');
+      setTimeout(() => {
+        appendMsg('Choose a topic below to explore deeper, or ask anything in your own words:', 'bot');
+        renderChips(defaultChips);
+      }, 150);
+      return;
+    }
+
+    appendMsg(displayLabel || query, 'user');
 
     const lower = query.toLowerCase();
     const match = knowledgeBase.find((entry) =>
@@ -563,15 +683,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
     setTimeout(() => {
       if (match) {
-        appendMsg(match.answer, 'bot');
+        appendMsg(match.answer, 'bot', match.waDirect ? 'I want to book a 1:1 discovery call.' : null);
+        renderChips(match.chips || defaultChips);
       } else {
         appendMsg(
-          "I only have information about Devlok Avenue's website, services, and B2B/SaaS solutions. For this specific query, tap below to send it directly to our WhatsApp!",
+          "I only have information about Devlok Avenue's website, services, and B2B/SaaS solutions. Tap below to send this directly to our WhatsApp!",
           'bot',
-          query
+          `Question from website: ${query}`
         );
+        renderChips([
+          { label: 'Book 1:1 Call', q: 'I want to book a free 1:1 call' },
+          { label: '← Main Menu', q: '__menu__' },
+        ]);
       }
-    }, 220);
+    }, 200);
   };
 
   chatForm.addEventListener('submit', (e) => {
@@ -579,9 +704,5 @@ document.addEventListener('DOMContentLoaded', () => {
     const val = chatInput.value;
     chatInput.value = '';
     handleQuery(val);
-  });
-
-  panel.querySelectorAll('.chat-chip').forEach((chip) => {
-    chip.addEventListener('click', () => handleQuery(chip.dataset.q || chip.textContent));
   });
 });
