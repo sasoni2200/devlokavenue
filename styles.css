@@ -302,11 +302,17 @@ a {
 .brand {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   font-family: var(--font-display);
   font-weight: 700;
   font-size: 1.15rem;
   color: var(--text-primary);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.brand span {
+  white-space: nowrap;
 }
 
 .brand-logo {
@@ -1158,26 +1164,27 @@ a {
   }
 
   .navbar {
-    padding: 10px 14px;
-    gap: 10px;
-  }
-
-  .brand {
-    font-size: 1rem;
+    padding: 8px 12px;
     gap: 8px;
   }
 
+  .brand {
+    font-size: 0.94rem;
+    gap: 7px;
+  }
+
   .brand-logo {
-    height: 30px;
+    height: 28px;
   }
 
   .nav-actions {
-    gap: 6px;
+    gap: 5px;
+    flex-shrink: 0;
   }
 
   .icon-btn {
-    width: 34px;
-    height: 34px;
+    width: 32px;
+    height: 32px;
   }
 
   section {
