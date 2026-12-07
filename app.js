@@ -547,9 +547,9 @@ document.addEventListener('DOMContentLoaded', () => {
       ],
     },
     {
-      keywords: ['social', 'youtube', 'instagram', 'facebook', 'contra', 'linkedin', 'location', 'where', 'champa'],
+      keywords: ['social', 'youtube', 'instagram', 'facebook', 'contra', 'linkedin', 'location', 'where', 'champa', 'international', 'global', 'worldwide', 'local'],
       answer:
-        'Based in Champa, Chhattisgarh, India. Follow @devlokavenue on YouTube, @devlok_av on Instagram, devlokav on Facebook, and contra.com/devlokavenue.',
+        'Based in India and serving both local and international clients worldwide! Follow @devlokavenue on YouTube, @devlok_av on Instagram, devlokav on Facebook, and contra.com/devlokavenue.',
       chips: [
         { label: 'Book 1:1 Call', q: 'I want to book a free 1:1 call' },
         { label: '← Main Menu', q: '__menu__' },
