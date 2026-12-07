@@ -140,7 +140,7 @@ body {
 }
 
 section {
-  padding: 52px 0;
+  padding: 38px 0;
   position: relative;
 }
 
@@ -165,7 +165,7 @@ a {
 
 .section-header {
   max-width: 680px;
-  margin-bottom: 32px;
+  margin-bottom: 24px;
 }
 
 .section-header.centered {
@@ -872,7 +872,7 @@ a {
    Footer & Floating WhatsApp
    ========================================================================== */
 .footer {
-  padding: 40px 0 56px;
+  padding: 24px 0 36px;
 }
 
 .footer-inner {
@@ -1012,11 +1012,23 @@ a {
   }
 
   section {
-    padding: 52px 0;
+    padding: 24px 0;
   }
 
   .hero {
-    padding: 44px 0 36px;
+    padding: 28px 0 20px;
+  }
+
+  .section-header {
+    margin-bottom: 18px;
+  }
+
+  .marquee-section {
+    padding: 10px 0;
+  }
+
+  .footer {
+    padding: 20px 0 76px;
   }
 
   .services-grid,

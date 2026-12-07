@@ -196,7 +196,7 @@ document.addEventListener('DOMContentLoaded', () => {
       ease: 'expo.out',
       scrollTrigger: {
         trigger: container,
-        start: 'top 85%',
+        start: 'top 98%',
         once: true,
       },
     });
@@ -204,17 +204,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.querySelectorAll('.reveal-up').forEach((el) => {
     gsap.from(el, {
-      y: 26,
+      y: 20,
       opacity: 0,
-      duration: 0.85,
+      duration: 0.7,
       ease: 'expo.out',
       scrollTrigger: {
         trigger: el,
-        start: 'top 86%',
+        start: 'top 98%',
         once: true,
       },
     });
   });
+
+  window.addEventListener('load', () => ScrollTrigger.refresh());
 
   // 4b. Animated Continuous Marquee & Floating Elements
   const marqueeTrack = document.querySelector('.marquee-track');
