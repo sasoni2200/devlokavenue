@@ -345,8 +345,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const fab = document.createElement('button');
   fab.className = 'chatbot-fab';
-  fab.setAttribute('aria-label', 'Open Devlok Avenue Assistant');
-  fab.innerHTML = `<i data-lucide="message-square" style="width:17px;height:17px;"></i> Ask Assistant`;
+  fab.setAttribute('aria-label', 'Open Devlok Avenue AI Assistant');
+  fab.innerHTML = `<i data-lucide="bot" style="width:18px;height:18px;"></i> Ask AI`;
 
   const panel = document.createElement('div');
   panel.className = 'chatbot-panel';
@@ -354,9 +354,9 @@ document.addEventListener('DOMContentLoaded', () => {
     <div class="chatbot-head">
       <div class="chatbot-title">
         <span class="icon-box icon-indigo" style="width:30px;height:30px;border-radius:10px;font-size:0.9rem;">
-          <i data-lucide="sparkles" style="width:16px;height:16px;"></i>
+          <i data-lucide="bot" style="width:16px;height:16px;"></i>
         </span>
-        <span>Devlok Assistant</span>
+        <span>Devlok AI Assistant</span>
       </div>
       <button class="chatbot-close" id="chatClose" aria-label="Close Chat">
         <i data-lucide="x" style="width:16px;height:16px;"></i>
@@ -384,7 +384,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.body.appendChild(fab);
   document.body.appendChild(panel);
   createIcons({
-    icons: { MessageSquare, Sparkles, X, Send },
+    icons: { Bot, X, Send },
   });
 
   const chatMessages = panel.querySelector('#chatMessages');

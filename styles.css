@@ -53,6 +53,7 @@
 html {
   scroll-behavior: smooth;
   font-size: 16px;
+  overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -928,17 +929,18 @@ a {
 
 .floating-wa {
   position: fixed;
-  left: 24px;
+  right: 24px;
+  left: auto;
   bottom: 24px;
   z-index: 90;
-  width: 48px;
-  height: 48px;
+  width: 52px;
+  height: 52px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #16a34a, #059669);
+  background: linear-gradient(135deg, #25d366, #128c7e);
   color: #fff;
   display: inline-grid;
   place-items: center;
-  box-shadow: 0 14px 32px -6px rgba(22, 163, 74, 0.48);
+  box-shadow: 0 14px 32px -6px rgba(37, 211, 102, 0.48);
   transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
@@ -977,8 +979,44 @@ a {
 }
 
 @media (max-width: 768px) {
+  .container {
+    padding: 0 16px;
+  }
+
+  .navbar-wrap {
+    padding: 0 12px;
+    top: 10px;
+  }
+
+  .navbar {
+    padding: 10px 14px;
+    gap: 10px;
+  }
+
+  .brand {
+    font-size: 1rem;
+    gap: 8px;
+  }
+
+  .brand-logo {
+    height: 30px;
+  }
+
+  .nav-actions {
+    gap: 6px;
+  }
+
+  .icon-btn {
+    width: 34px;
+    height: 34px;
+  }
+
   section {
-    padding: 64px 0;
+    padding: 52px 0;
+  }
+
+  .hero {
+    padding: 44px 0 36px;
   }
 
   .services-grid,
@@ -986,16 +1024,28 @@ a {
     grid-template-columns: 1fr;
   }
 
+  .service-card,
+  .case-card,
+  .bento-card,
+  .social-card,
+  .timeline-card {
+    padding: 22px;
+  }
+
+  .case-metrics {
+    grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+  }
+
   .nav-links {
     display: none;
     position: absolute;
-    top: 72px;
-    left: 24px;
-    right: 24px;
+    top: 64px;
+    left: 12px;
+    right: 12px;
     flex-direction: column;
-    padding: 16px;
+    padding: 14px;
     border-radius: 22px;
-    background: rgba(255, 255, 255, 0.92);
+    background: rgba(255, 255, 255, 0.95);
     backdrop-filter: blur(20px);
     border: 1px solid rgba(255, 255, 255, 1);
     box-shadow: 0 20px 40px rgba(15, 23, 42, 0.12);
@@ -1005,17 +1055,40 @@ a {
     display: flex;
   }
 
-  .nav-actions .btn {
-    display: none;
-  }
-
   .menu-toggle {
     display: inline-flex;
+    width: 36px;
+    height: 36px;
   }
 
   .order-panel,
   .founder-hero-card {
-    padding: 26px;
+    padding: 22px;
+  }
+
+  .footer-inner {
+    padding: 22px;
+  }
+
+  .floating-wa {
+    right: 16px;
+    bottom: 16px;
+    width: 48px;
+    height: 48px;
+  }
+
+  .chatbot-fab {
+    left: 16px;
+    bottom: 16px;
+    padding: 11px 15px;
+    font-size: 0.85rem;
+  }
+
+  .chatbot-panel {
+    left: 16px;
+    right: 16px;
+    bottom: 74px;
+    width: auto;
   }
 }
 
@@ -1234,7 +1307,7 @@ a {
 .chatbot-fab {
   position: fixed;
   left: 24px;
-  bottom: 84px;
+  bottom: 24px;
   z-index: 95;
   padding: 12px 18px;
   border-radius: var(--radius-pill);
@@ -1263,7 +1336,7 @@ a {
 .chatbot-panel {
   position: fixed;
   left: 24px;
-  bottom: 142px;
+  bottom: 84px;
   z-index: 96;
   width: min(370px, calc(100vw - 32px));
   max-height: 500px;
