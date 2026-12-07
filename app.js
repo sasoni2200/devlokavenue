@@ -107,15 +107,62 @@ document.addEventListener('DOMContentLoaded', () => {
     },
   });
 
-  // 2. Mobile Nav Toggle
+  // 2. Off-Canvas Mobile Drawer Menu
   const menuToggle = document.getElementById('menuToggle');
   const navLinks = document.getElementById('navLinks');
   if (menuToggle && navLinks) {
-    menuToggle.addEventListener('click', () => {
-      navLinks.classList.toggle('open');
+    const backdrop = document.createElement('div');
+    backdrop.className = 'offcanvas-backdrop';
+    const drawer = document.createElement('aside');
+    drawer.className = 'offcanvas-drawer';
+    drawer.setAttribute('aria-label', 'Mobile Navigation');
+
+    const linksHtml = Array.from(navLinks.querySelectorAll('a'))
+      .map((a) => {
+        const activeClass = a.classList.contains('active') ? ' class="active"' : '';
+        return `<li><a href="${a.getAttribute('href')}"${activeClass}><span>${a.textContent}</span><i data-lucide="arrow-right" style="width:16px;height:16px;opacity:0.6;"></i></a></li>`;
+      })
+      .join('');
+
+    drawer.innerHTML = `
+      <div class="offcanvas-head">
+        <a href="index.html" class="brand">
+          <img src="/assets/devlok-logo.png" alt="Devlok Avenue Logo" class="brand-logo" />
+          <span>Devlok Avenue</span>
+        </a>
+        <button class="offcanvas-close" id="offCanvasClose" aria-label="Close Menu">
+          <i data-lucide="x" style="width:18px;height:18px;"></i>
+        </button>
+      </div>
+      <ul class="offcanvas-links">${linksHtml}</ul>
+      <div class="offcanvas-footer">
+        <span style="font-size:0.8rem;color:var(--text-muted);font-weight:600;">Since 2017</span>
+        <div style="display:flex;gap:8px;">
+          <a href="tel:+919131685929" class="icon-btn" aria-label="Call +919131685929"><i data-lucide="phone" style="width:16px;height:16px;"></i></a>
+          <a href="mailto:devlokavenue@gmail.com" class="icon-btn" aria-label="Email devlokavenue@gmail.com"><i data-lucide="mail" style="width:16px;height:16px;"></i></a>
+          <a href="https://wa.me/919131685929" target="_blank" rel="noopener noreferrer" class="icon-btn icon-btn-wa" aria-label="WhatsApp +919131685929"><i data-lucide="message-circle" style="width:16px;height:16px;"></i></a>
+        </div>
+      </div>
+    `;
+
+    document.body.appendChild(backdrop);
+    document.body.appendChild(drawer);
+    createIcons({ icons: { X, ArrowRight, Phone, Mail, MessageCircle } });
+
+    const setDrawer = (open) => {
+      drawer.classList.toggle('open', open);
+      backdrop.classList.toggle('open', open);
+      document.body.style.overflow = open ? 'hidden' : '';
+    };
+
+    menuToggle.addEventListener('click', () => setDrawer(true));
+    backdrop.addEventListener('click', () => setDrawer(false));
+    drawer.querySelector('#offCanvasClose').addEventListener('click', () => setDrawer(false));
+    drawer.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', () => setDrawer(false));
     });
-    navLinks.querySelectorAll('a').forEach((link) => {
-      link.addEventListener('click', () => navLinks.classList.remove('open'));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && drawer.classList.contains('open')) setDrawer(false);
     });
   }
 
@@ -375,10 +422,13 @@ document.addEventListener('DOMContentLoaded', () => {
   panel.innerHTML = `
     <div class="chatbot-head">
       <div class="chatbot-title">
-        <span class="icon-box icon-indigo" style="width:30px;height:30px;border-radius:10px;font-size:0.9rem;">
-          <i data-lucide="bot" style="width:16px;height:16px;"></i>
+        <span class="icon-box icon-indigo" style="width:32px;height:32px;border-radius:11px;font-size:0.9rem;">
+          <i data-lucide="bot" style="width:17px;height:17px;"></i>
         </span>
-        <span>Devlok AI Assistant</span>
+        <div>
+          <span>Devlok AI Assistant</span>
+          <span class="chatbot-sub">● Online · Website &amp; Services</span>
+        </div>
       </div>
       <button class="chatbot-close" id="chatClose" aria-label="Close Chat">
         <i data-lucide="x" style="width:16px;height:16px;"></i>
