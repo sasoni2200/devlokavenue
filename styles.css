@@ -1628,6 +1628,63 @@ a {
   box-shadow: 0 20px 38px -6px rgba(6, 182, 212, 0.28);
 }
 
+.chatbot-teaser {
+  position: fixed;
+  left: 24px;
+  bottom: 78px;
+  z-index: 94;
+  max-width: 265px;
+  padding: 10px 30px 10px 14px;
+  border-radius: 16px;
+  border-bottom-left-radius: 4px;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(22px) saturate(185%);
+  -webkit-backdrop-filter: blur(22px) saturate(185%);
+  border: 1px solid rgba(124, 58, 237, 0.18);
+  box-shadow: 0 14px 34px -8px rgba(124, 58, 237, 0.22);
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--text-primary);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.chatbot-teaser.visible {
+  pointer-events: auto;
+}
+
+.chatbot-teaser:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 38px -8px rgba(6, 182, 212, 0.28);
+}
+
+.chatbot-teaser-close {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(15, 23, 42, 0.06);
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+@media (max-width: 768px) {
+  .chatbot-teaser {
+    left: 16px;
+    bottom: 70px;
+    max-width: calc(100vw - 92px);
+  }
+}
+
 .chatbot-panel {
   position: fixed;
   left: 24px;

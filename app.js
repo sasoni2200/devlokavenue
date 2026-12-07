@@ -611,6 +611,46 @@ document.addEventListener('DOMContentLoaded', () => {
     icons: { Bot, X, Send },
   });
 
+  // Page-aware intriguing teaser bubble above the AI button
+  const path = window.location.pathname.toLowerCase();
+  let teaserText = 'New to digital or scaling a SaaS? Ask me how we launch in days!';
+  if (path.includes('services')) {
+    teaserText = 'Not sure which service fits? Ask me in 10 seconds →';
+  } else if (path.includes('case-studies')) {
+    teaserText = 'Curious how we cut FinTech turnaround by 42%? Ask me!';
+  } else if (path.includes('about')) {
+    teaserText = '8+ years since 2017 — ask about our global studio & process!';
+  } else if (path.includes('contact')) {
+    teaserText = 'Want an instant quote or 1:1 call link? Tap to chat!';
+  }
+
+  const teaser = document.createElement('div');
+  teaser.className = 'chatbot-teaser';
+  teaser.innerHTML = `<span>${teaserText}</span><button type="button" class="chatbot-teaser-close" aria-label="Dismiss">&times;</button>`;
+  document.body.appendChild(teaser);
+
+  const hideTeaser = () => {
+    teaser.classList.remove('visible');
+    gsap.to(teaser, { opacity: 0, y: 8, duration: 0.25, onComplete: () => teaser.remove() });
+  };
+
+  setTimeout(() => {
+    if (!panel.classList.contains('open') && document.body.contains(teaser)) {
+      teaser.classList.add('visible');
+      gsap.fromTo(teaser, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.5, ease: 'expo.out' });
+    }
+  }, 1300);
+
+  teaser.addEventListener('click', (e) => {
+    if (e.target.closest('.chatbot-teaser-close')) {
+      e.stopPropagation();
+      hideTeaser();
+      return;
+    }
+    hideTeaser();
+    toggleChat(true);
+  });
+
   const chatMessages = panel.querySelector('#chatMessages');
   const chatChips = panel.querySelector('#chatChips');
   const chatInput = panel.querySelector('#chatInput');
@@ -635,6 +675,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const isOpen = typeof forceOpen === 'boolean' ? forceOpen : !panel.classList.contains('open');
     panel.classList.toggle('open', isOpen);
     if (isOpen) {
+      if (document.body.contains(teaser)) hideTeaser();
       gsap.fromTo(panel, { y: 16, opacity: 0, scale: 0.96 }, { y: 0, opacity: 1, scale: 1, duration: 0.35, ease: 'expo.out' });
       chatInput.focus();
     }
