@@ -430,27 +430,83 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 7. Floating Website-Scoped Chatbot with Dynamic Deep-Dive Chips & WhatsApp Fallback
+  // 7. Floating Website-Scoped Chatbot with Status Onboarding, Deep-Dive Chips & WhatsApp Fallback
   const knowledgeBase = [
     {
-      keywords: ['new to digital', 'scratch', 'never done', 'start from zero', 'what do i need', 'beginner'],
+      keywords: ['starting a new company', 'new company', 'new startup'],
       answer:
-        'Never built anything digital before? We handle everything end-to-end: domain setup, logo, website, WhatsApp ordering, and Google visibility — zero tech jargon required.',
+        'Exciting! Launching strong matters. What do you need first for your new company?',
+      inlineOpts: [
+        { label: 'Brand Identity & Logo', q: 'Tell me about Brand Identity and Logo design' },
+        { label: 'First Business Website', q: 'Tell me about Websites and Branding' },
+        { label: 'Complete Starter Launch Pack', q: 'What is included in a starter launch?' },
+        { label: 'Book Free 1:1 Launch Call', q: 'I want to book a free 1:1 launch call' },
+      ],
       chips: [
-        { label: 'What do I need to start?', q: 'What do I need to provide to get started?' },
-        { label: 'Timeline & Launch', q: 'How fast can my first website go live?' },
-        { label: 'Book 1:1 Starter Call', q: 'I want to book a free 1:1 starter call' },
-        { label: '← Main Menu', q: '__menu__' },
+        { label: 'Brand & Logo', q: 'Tell me about Brand Identity and Logo design' },
+        { label: 'First Website', q: 'Tell me about Websites and Branding' },
+        { label: 'Book 1:1 Call', q: 'I want to book a free 1:1 launch call' },
+        { label: '← Start Over', q: '__menu__' },
       ],
     },
     {
-      keywords: ['provide', 'need to start', 'how fast', 'timeline', 'launch'],
+      keywords: ['already established', 'established'],
+      answer:
+        'Great! Established businesses usually partner with us to scale, modernize, or automate. Which area is your top priority?',
+      inlineOpts: [
+        { label: 'SaaS Product or B2B Portal', q: 'Tell me about SaaS & B2B portals' },
+        { label: 'Custom AI Tools & Chatbots', q: 'Tell me about Custom AI tools and agents' },
+        { label: 'API, Webhook & CRM Integrations', q: 'Tell me about API and CRM integrations' },
+        { label: 'Book 1:1 Strategy Call', q: 'I want to book a free 1:1 strategy call' },
+      ],
+      chips: [
+        { label: 'SaaS & B2B', q: 'Tell me about SaaS & B2B portals' },
+        { label: 'Custom AI', q: 'Tell me about Custom AI tools and agents' },
+        { label: 'Integrations', q: 'Tell me about API and CRM integrations' },
+        { label: '← Start Over', q: '__menu__' },
+      ],
+    },
+    {
+      keywords: ['already built something', 'need an upgrade', 'upgrade', 'redesign'],
+      answer:
+        "Got it — let's level up what you already have! What needs an upgrade right now?",
+      inlineOpts: [
+        { label: 'UI/UX & Modern Website Redesign', q: 'Tell me about Websites and Branding' },
+        { label: 'Speed, Technical SEO & GEO (llms.txt)', q: 'Tell me about SEO and GEO optimization' },
+        { label: 'Add AI Chatbot or Automation', q: 'Tell me about Custom AI tools and agents' },
+        { label: 'Book Free 1:1 Audit Call', q: 'I want to book a free 1:1 audit call' },
+      ],
+      chips: [
+        { label: 'UI/UX Redesign', q: 'Tell me about Websites and Branding' },
+        { label: 'SEO & GEO', q: 'Tell me about SEO and GEO optimization' },
+        { label: 'Add AI / Automation', q: 'Tell me about Custom AI tools and agents' },
+        { label: '← Start Over', q: '__menu__' },
+      ],
+    },
+    {
+      keywords: ['new to digital', 'scratch', 'never done', 'start from zero', 'completely new', 'beginner'],
+      answer:
+        "You're in safe hands — zero tech jargon here. We handle domain setup, logo, website, WhatsApp ordering, and Google visibility end-to-end. What would you like to know?",
+      inlineOpts: [
+        { label: 'What do I need to start?', q: 'What do I need to provide to get started?' },
+        { label: 'How fast can we launch?', q: 'How fast can my first website go live?' },
+        { label: 'Book Free 1:1 Starter Call', q: 'I want to book a free 1:1 starter call' },
+      ],
+      chips: [
+        { label: 'What do I need?', q: 'What do I need to provide to get started?' },
+        { label: 'Timeline & Launch', q: 'How fast can my first website go live?' },
+        { label: 'Book 1:1 Call', q: 'I want to book a free 1:1 starter call' },
+        { label: '← Start Over', q: '__menu__' },
+      ],
+    },
+    {
+      keywords: ['provide', 'need to start', 'how fast', 'timeline', 'launch', 'starter launch'],
       answer:
         'Just share your business name, what you sell, and your contact number on a 15-min 1:1 call. Most starter websites & brand kits launch within days!',
       chips: [
         { label: 'Book Free 1:1 Call', q: 'I want to book a free 1:1 call' },
         { label: 'Explore Services', q: 'What services do you offer?' },
-        { label: '← Main Menu', q: '__menu__' },
+        { label: '← Start Over', q: '__menu__' },
       ],
     },
     {
@@ -462,7 +518,7 @@ document.addEventListener('DOMContentLoaded', () => {
         { label: 'Custom AI & Agents', q: 'Tell me about Custom AI tools and agents' },
         { label: 'Websites & Branding', q: 'Tell me about Websites and Branding' },
         { label: 'API & CRM Integrations', q: 'Tell me about API and CRM integrations' },
-        { label: '← Main Menu', q: '__menu__' },
+        { label: '← Start Over', q: '__menu__' },
       ],
     },
     {
@@ -473,7 +529,7 @@ document.addEventListener('DOMContentLoaded', () => {
         { label: 'AI Chatbot for My Site', q: 'How does an AI chatbot for my website work?' },
         { label: 'WhatsApp AI Automation', q: 'Can you connect AI to WhatsApp?' },
         { label: 'Book AI Discovery Call', q: 'I want to book a 1:1 call for Custom AI' },
-        { label: '← Main Menu', q: '__menu__' },
+        { label: '← Start Over', q: '__menu__' },
       ],
     },
     {
@@ -483,7 +539,7 @@ document.addEventListener('DOMContentLoaded', () => {
       chips: [
         { label: 'Book Integration Call', q: 'I want to book a 1:1 call for Integrations' },
         { label: 'See B2B Case Studies', q: 'Tell me about B2B & SaaS case studies' },
-        { label: '← Main Menu', q: '__menu__' },
+        { label: '← Start Over', q: '__menu__' },
       ],
     },
     {
@@ -493,7 +549,7 @@ document.addEventListener('DOMContentLoaded', () => {
       chips: [
         { label: 'FinTech & CRM Systems', q: 'What FinTech and CRM systems have you built?' },
         { label: 'Request Live Demo', q: 'I want to request a live demo or 1:1 call' },
-        { label: '← Main Menu', q: '__menu__' },
+        { label: '← Start Over', q: '__menu__' },
       ],
     },
     {
@@ -502,17 +558,17 @@ document.addEventListener('DOMContentLoaded', () => {
         'Our anonymized case studies include an underwriting portal that cut loan turnaround by 42%, an omnichannel B2B ordering suite (+68% self-serve orders), and an automated WhatsApp CRM.',
       chips: [
         { label: 'Book 1:1 Call', q: 'I want to book a free 1:1 call' },
-        { label: '← Main Menu', q: '__menu__' },
+        { label: '← Start Over', q: '__menu__' },
       ],
     },
     {
-      keywords: ['design', 'logo', 'graphic', 'website', 'web', 'video', 'edit', 'social', 'branding', 'seo'],
+      keywords: ['design', 'logo', 'graphic', 'website', 'web', 'video', 'edit', 'social', 'branding', 'seo', 'geo'],
       answer:
         'We craft brand guidelines, Figma design systems, Apple-smooth GSAP + Lenis websites, high-retention Reels/YouTube edits, and technical SEO + GEO (llms.txt).',
       chips: [
-        { label: 'New to Digital?', q: 'I am new to digital and want to start from zero' },
+        { label: 'New to Digital?', q: 'I am completely new to digital' },
         { label: 'Book Free 1:1 Call', q: 'I want to book a free 1:1 call' },
-        { label: '← Main Menu', q: '__menu__' },
+        { label: '← Start Over', q: '__menu__' },
       ],
     },
     {
@@ -522,7 +578,7 @@ document.addEventListener('DOMContentLoaded', () => {
       chips: [
         { label: 'Explore Services', q: 'What services do you offer?' },
         { label: 'Book 1:1 Call', q: 'I want to book a free 1:1 call' },
-        { label: '← Main Menu', q: '__menu__' },
+        { label: '← Start Over', q: '__menu__' },
       ],
     },
     {
@@ -533,7 +589,7 @@ document.addEventListener('DOMContentLoaded', () => {
       chips: [
         { label: 'What happens on the call?', q: 'What happens on the 1:1 discovery call?' },
         { label: 'Explore Services', q: 'What services do you offer?' },
-        { label: '← Main Menu', q: '__menu__' },
+        { label: '← Start Over', q: '__menu__' },
       ],
     },
     {
@@ -542,8 +598,8 @@ document.addEventListener('DOMContentLoaded', () => {
         'On the 15-minute 1:1 call, we listen to your goals, recommend the simplest roadmap (zero jargon), and share clear pricing and launch timelines.',
       waDirect: true,
       chips: [
-        { label: 'New to Digital?', q: 'I am new to digital and want to start from zero' },
-        { label: '← Main Menu', q: '__menu__' },
+        { label: 'New to Digital?', q: 'I am completely new to digital' },
+        { label: '← Start Over', q: '__menu__' },
       ],
     },
     {
@@ -552,16 +608,23 @@ document.addEventListener('DOMContentLoaded', () => {
         'Based in India and serving both local and international clients worldwide! Follow @devlokavenue on YouTube, @devlok_av on Instagram, devlokav on Facebook, and contra.com/devlokavenue.',
       chips: [
         { label: 'Book 1:1 Call', q: 'I want to book a free 1:1 call' },
-        { label: '← Main Menu', q: '__menu__' },
+        { label: '← Start Over', q: '__menu__' },
       ],
     },
   ];
 
+  const welcomeInlineOpts = [
+    { label: 'Starting a new company', q: 'I am starting a new company' },
+    { label: 'Already established', q: 'We are an already established business' },
+    { label: 'Completely new to digital', q: 'I am completely new to digital' },
+    { label: 'Done something, need an upgrade', q: 'We already built something and need an upgrade' },
+  ];
+
   const defaultChips = [
-    { label: 'New to Digital?', q: 'I am new to digital and want to start from zero' },
-    { label: 'Services', q: 'What services do you offer?' },
-    { label: 'B2B & SaaS', q: 'Tell me about B2B & SaaS case studies' },
-    { label: 'Book 1:1 Call', q: 'I want to book a free 1:1 call' },
+    { label: 'Starting a New Co.', q: 'I am starting a new company' },
+    { label: 'Already Established', q: 'We are an already established business' },
+    { label: 'New to Digital', q: 'I am completely new to digital' },
+    { label: 'Need an Upgrade', q: 'We already built something and need an upgrade' },
   ];
 
   const fab = document.createElement('button');
@@ -586,11 +649,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <i data-lucide="x" style="width:16px;height:16px;"></i>
       </button>
     </div>
-    <div class="chatbot-messages" id="chatMessages">
-      <div class="chat-msg bot">
-        Hi! I can answer questions about Devlok Avenue's services, B2B/SaaS case studies, founder Sagar Soni, and contact details (Since 2017). Anything else? I'll connect you straight to WhatsApp!
-      </div>
-    </div>
+    <div class="chatbot-messages" id="chatMessages"></div>
     <div class="chatbot-chips" id="chatChips">
       <button type="button" class="chat-chip" data-q="What services do you offer?">Services</button>
       <button type="button" class="chat-chip" data-q="Tell me about B2B & SaaS case studies">B2B &amp; SaaS</button>
@@ -684,10 +743,23 @@ document.addEventListener('DOMContentLoaded', () => {
   fab.addEventListener('click', () => toggleChat());
   chatClose.addEventListener('click', () => toggleChat(false));
 
-  const appendMsg = (text, sender, waQuery = null) => {
+  const appendMsg = (text, sender, waQuery = null, inlineOpts = null) => {
     const div = document.createElement('div');
     div.className = `chat-msg ${sender}`;
     div.textContent = text;
+    if (inlineOpts && inlineOpts.length > 0) {
+      const optsWrap = document.createElement('div');
+      optsWrap.className = 'chat-inline-opts';
+      inlineOpts.forEach((opt) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'chat-inline-btn';
+        b.textContent = opt.label;
+        b.addEventListener('click', () => handleQuery(opt.q, opt.label));
+        optsWrap.appendChild(b);
+      });
+      div.appendChild(optsWrap);
+    }
     if (waQuery) {
       const link = document.createElement('a');
       link.className = 'chat-wa-btn';
@@ -702,14 +774,22 @@ document.addEventListener('DOMContentLoaded', () => {
     chatMessages.scrollTop = chatMessages.scrollHeight;
   };
 
+  // Initial welcome message asking user's current status with clickable options
+  appendMsg(
+    'Welcome to Devlok Avenue (Since 2017)! Where are you at right now so I can guide you best?',
+    'bot',
+    null,
+    welcomeInlineOpts
+  );
+
   const handleQuery = (raw, displayLabel = null) => {
     const query = raw.trim();
     if (!query) return;
 
     if (query === '__menu__') {
-      appendMsg('Main Menu', 'user');
+      appendMsg('Start Over', 'user');
       setTimeout(() => {
-        appendMsg('Choose a topic below to explore deeper, or ask anything in your own words:', 'bot');
+        appendMsg('Where are you at right now? Pick an option below:', 'bot', null, welcomeInlineOpts);
         renderChips(defaultChips);
       }, 150);
       return;
@@ -724,7 +804,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     setTimeout(() => {
       if (match) {
-        appendMsg(match.answer, 'bot', match.waDirect ? 'I want to book a 1:1 discovery call.' : null);
+        appendMsg(
+          match.answer,
+          'bot',
+          match.waDirect ? 'I want to book a 1:1 discovery call.' : null,
+          match.inlineOpts || null
+        );
         renderChips(match.chips || defaultChips);
       } else {
         appendMsg(
@@ -734,7 +819,7 @@ document.addEventListener('DOMContentLoaded', () => {
         );
         renderChips([
           { label: 'Book 1:1 Call', q: 'I want to book a free 1:1 call' },
-          { label: '← Main Menu', q: '__menu__' },
+          { label: '← Start Over', q: '__menu__' },
         ]);
       }
     }, 200);
