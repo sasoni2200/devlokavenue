@@ -1,0 +1,31 @@
+# Devlok Avenue
+
+> Creative Digital Agency & Design Studio (Since 2017) — Graphic Design, Website Design & Development, Video Editing, Social Media Management, and B2B/SaaS Digital Solutions.
+
+- **Website:** https://devlokavenue.in
+- **Founded:** 2017
+- **Founder:** Sagar Soni (https://www.linkedin.com/in/sagar-soni-india/)
+- **Location:** Sonar Para, Near Bitawan Jewellers, Champa, Chhattisgarh, India
+- **Email:** devlokavenue@gmail.com
+- **WhatsApp & Phone:** +919131685929
+
+## Pages
+
+- [Home](https://devlokavenue.in/): Agency overview, core creative & digital services, social links, and direct contact channels.
+- [B2B & SaaS Case Studies](https://devlokavenue.in/case-studies.html): Anonymized, NDA-protected B2B platforms, FinTech underwriting portals, AI workflow command centers, wholesale ordering suites, and white-label SaaS solutions.
+- [About Us & Founder](https://devlokavenue.in/about.html): Studio story since 2017, design + engineering capabilities, and founder Sagar Soni.
+- [Contact Us](https://devlokavenue.in/contact.html): Direct WhatsApp (+919131685929), phone call (+919131685929), and email (devlokavenue@gmail.com).
+
+## Core Services & Products
+
+- **Brand, UI/UX & Media:** Graphic Design & Brand Identity, Product UI/UX & Figma Design Systems, Video Editing & Motion Graphics.
+- **Web, E-Commerce & SaaS Products:** Custom Websites (Vite, GSAP, Lenis), Multi-Tenant SaaS MVPs & B2B Portals (RBAC, Stripe/Razorpay, Analytics), E-Commerce & Wholesale B2B Storefronts.
+- **Custom AI Tools, Integrations & Growth:** RAG Chatbots, Multi-Agent AI Workflows & Lead Copilots, API/Webhook/CRM Integrations (WhatsApp Business API, HubSpot/Zoho, n8n/Make/Zapier), Technical SEO, GEO (`llms.txt`), and Social Media Growth.
+
+## Official Social Profiles
+
+- **YouTube:** https://www.youtube.com/@devlokavenue
+- **Instagram:** https://www.instagram.com/devlok_av/
+- **Facebook:** https://www.facebook.com/devlokav
+- **Contra:** https://contra.com/devlokavenue
+- **Founder LinkedIn:** https://www.linkedin.com/in/sagar-soni-india/

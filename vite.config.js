@@ -1,0 +1,16 @@
+import { defineConfig } from 'vite';
+import { resolve } from 'path';
+
+export default defineConfig({
+  build: {
+    outDir: 'dist',
+    rollupOptions: {
+      input: {
+        main: resolve(__dirname, 'index.html'),
+        about: resolve(__dirname, 'about.html'),
+        caseStudies: resolve(__dirname, 'case-studies.html'),
+        contact: resolve(__dirname, 'contact.html'),
+      },
+    },
+  },
+});
