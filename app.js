@@ -972,26 +972,33 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   const pickNaturalVoice = () => {
-    if (cachedVoices.length === 0) loadVoices();
-    const enVoices = cachedVoices.filter((v) => /^en/i.test(v.lang));
-    if (enVoices.length === 0) return null;
+    loadVoices();
+    const isIndianVoice = (v) =>
+      /^en[-_]IN$/i.test(v.lang) ||
+      /\b(india|indian|neerja|veena|heera|rishi|prabhat|aditi|kavya|ananya|raveena)\b/i.test(`${v.name} ${v.lang}`);
+
+    const indianVoices = cachedVoices.filter(isIndianVoice);
+    const pool = indianVoices.length > 0 ? indianVoices : cachedVoices.filter((v) => /^en/i.test(v.lang));
+    if (pool.length === 0) return null;
 
     const scoreVoice = (v) => {
       const n = `${v.name} ${v.lang}`.toLowerCase();
       let s = 0;
-      if (/\bsonia\b/.test(n)) s += 90;
+      if (isIndianVoice(v)) s += 200; // Hard override: always prefer Indian English across all devices
+      if (/\bneerja\b/.test(n)) s += 95;
+      if (/\bveena\b/.test(n)) s += 85;
+      if (/\b(heera|aditi|raveena|kavya|ananya)\b/.test(n)) s += 75;
       if (/natural|neural|online/.test(n)) s += 65;
       if (/premium|enhanced/.test(n)) s += 55;
-      if (/google uk english female|google us english/.test(n)) s += 50;
-      if (!v.localService) s += 20; // Cloud neural voices sound much smoother than local concatenative voices
-      if (/aria|jenny|neerja|ava|zoe|allison|samantha|karen|serena|veena|libby/.test(n)) s += 25;
-      if (/google/.test(n)) s += 15;
-      if (/female/.test(n)) s += 10;
+      if (!v.localService) s += 25;
+      if (/google/.test(n)) s += 20;
+      if (/female|woman/.test(n)) s += 15;
+      if (/\b(rishi|prabhat)\b/.test(n)) s -= 10; // Prefer female Indian voice first for Devi.ai
       if (/espeak|compact|albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|fred|good news|hysterical|junior|kathy|organ|trinoids|whisper|zarvox/.test(n)) s -= 100;
       return s;
     };
 
-    return [...enVoices].sort((a, b) => scoreVoice(b) - scoreVoice(a))[0];
+    return [...pool].sort((a, b) => scoreVoice(b) - scoreVoice(a))[0];
   };
 
   let speechToken = 0;
@@ -1025,6 +1032,7 @@ document.addEventListener('DOMContentLoaded', () => {
       // Speak as one smooth utterance (avoid choppy restarts between sentences)
       const voice = pickNaturalVoice();
       const utter = new SpeechSynthesisUtterance(clean);
+      utter.lang = 'en-IN';
       if (voice) utter.voice = voice;
       utter.rate = 0.98;
       utter.pitch = 1.0; // Natural pitch without formant distortion
