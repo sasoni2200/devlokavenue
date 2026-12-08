@@ -831,11 +831,13 @@ document.addEventListener('DOMContentLoaded', () => {
   // Voice Output (SpeechSynthesis) & Voice Input (SpeechRecognition)
   let voiceEnabled = false;
   let userMuted = false;
+  let voiceSessionActive = false;
   let isSpeaking = false;
   let isThinking = false;
   let lastSpokenText = '';
   let activeRec = null;
   let listening = false;
+  let startListening = () => {};
 
   const setMicLocked = (locked) => {
     if (!chatMic) return;
@@ -924,8 +926,11 @@ document.addEventListener('DOMContentLoaded', () => {
             if (currentToken === speechToken) {
               isSpeaking = false;
               setMicLocked(false);
+              if (voiceSessionActive && !userMuted && panel.classList.contains('open')) {
+                startListening();
+              }
             }
-          }, 350);
+          }, 420);
           return;
         }
         const chunk = sentences[idx++].trim();
@@ -967,6 +972,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (voiceEnabled && !userMuted) {
         voiceEnabled = false;
         userMuted = true;
+        voiceSessionActive = false;
         stopSpeech();
       } else {
         voiceEnabled = true;
@@ -1020,19 +1026,14 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     };
 
-    chatMic.addEventListener('click', () => {
-      if (isThinking || isSpeaking) return;
-
-      if (listening && activeRec) {
-        finalizeSpeech();
-        return;
-      }
-
+    startListening = () => {
+      if (listening || isThinking || isSpeaking || !panel.classList.contains('open')) return;
       stopSpeech();
       finalTranscript = '';
       latestTranscript = '';
 
       setTimeout(() => {
+        if (isThinking || isSpeaking || !panel.classList.contains('open')) return;
         const rec = new SpeechRec();
         rec.lang = 'en-IN';
         rec.continuous = true;
@@ -1088,6 +1089,18 @@ document.addEventListener('DOMContentLoaded', () => {
           resetMicUI();
         }
       }, 180);
+    };
+
+    chatMic.addEventListener('click', () => {
+      if (isThinking || isSpeaking) return;
+
+      if (listening && activeRec) {
+        finalizeSpeech();
+        return;
+      }
+
+      voiceSessionActive = true;
+      startListening();
     });
   } else if (chatMic) {
     chatMic.style.display = 'none';
@@ -1116,8 +1129,12 @@ document.addEventListener('DOMContentLoaded', () => {
       if (window.matchMedia('(pointer: fine)').matches) {
         chatInput.focus();
       }
-    } else if ('speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
+    } else {
+      voiceSessionActive = false;
+      if (activeRec) {
+        try { activeRec.abort(); } catch (_) {}
+      }
+      stopSpeech();
     }
   };
 
