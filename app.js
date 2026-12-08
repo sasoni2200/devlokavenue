@@ -973,29 +973,46 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const pickNaturalVoice = () => {
     loadVoices();
+    const isMaleVoice = (v) =>
+      /\b(male|man|boy|madhur|hemant|rishi|prabhat|neel|arjun|kalidas|david|mark|daniel|alex|fred|george|james|oliver|thomas|arthur|ryan|liam|guy|andrew|brian|eric|christopher|steffan|aaron|nick|tom|rory)\b/i.test(
+        v.name
+      ) || /-(hid|hie|ene|end)-/i.test(v.name);
+
+    const isFemaleName = (v) =>
+      /\b(female|woman|swara|lekha|kalpana|kiyara|neerja|veena|heera|aditi|raveena|kavya|ananya|nandini|isha|priya|sangeeta|vani|sonia|aria|jenny|libby|ava|samantha|karen|serena|zoe|allison|victoria|tessa|moira|fiona)\b/i.test(
+        v.name
+      ) || /-(hia|hic|ena|enc)-/i.test(v.name);
+
     const isHindiVoice = (v) =>
-      /^hi([-_]IN)?$/i.test(v.lang) ||
-      /\b(hindi|हिन्दी|swara|lekha|kalpana|kiyara)\b/i.test(`${v.name} ${v.lang}`);
+      /^hi([-_]IN)?$/i.test(v.lang) || /\b(hindi|हिन्दी|swara|lekha|kalpana|kiyara)\b/i.test(`${v.name} ${v.lang}`);
 
     const isIndianEnglishVoice = (v) =>
       /^en[-_]IN$/i.test(v.lang) ||
-      /\b(india|indian|neerja|veena|heera|rishi|prabhat|aditi|kavya|ananya|raveena)\b/i.test(`${v.name} ${v.lang}`);
+      /\b(india|indian|neerja|veena|heera|aditi|kavya|ananya|raveena)\b/i.test(`${v.name} ${v.lang}`);
 
-    const hindiVoices = cachedVoices.filter(isHindiVoice);
-    const indianEnVoices = cachedVoices.filter(isIndianEnglishVoice);
+    const nonMaleVoices = cachedVoices.filter((v) => !isMaleVoice(v));
+    const base = nonMaleVoices.length > 0 ? nonMaleVoices : cachedVoices;
+
+    const hindiFemale = base.filter((v) => isHindiVoice(v) && (isFemaleName(v) || /google/i.test(v.name)));
+    const indianEnFemale = base.filter((v) => isIndianEnglishVoice(v));
+    const otherFemale = base.filter((v) => /^en/i.test(v.lang) && isFemaleName(v));
+
     const pool =
-      hindiVoices.length > 0
-        ? hindiVoices
-        : indianEnVoices.length > 0
-          ? indianEnVoices
-          : cachedVoices.filter((v) => /^en/i.test(v.lang));
+      hindiFemale.length > 0
+        ? hindiFemale
+        : indianEnFemale.length > 0
+          ? indianEnFemale
+          : otherFemale.length > 0
+            ? otherFemale
+            : base.filter((v) => /^(hi|en)/i.test(v.lang));
     if (pool.length === 0) return null;
 
     const scoreVoice = (v) => {
       const n = `${v.name} ${v.lang}`.toLowerCase();
       let s = 0;
-      if (isHindiVoice(v)) s += 300; // Default to Hindi female voice across all devices
+      if (isHindiVoice(v)) s += 300;
       if (isIndianEnglishVoice(v)) s += 180;
+      if (isFemaleName(v)) s += 150;
       if (/\b(swara|lekha|kalpana|kiyara)\b/.test(n)) s += 100;
       if (/\bneerja\b/.test(n)) s += 95;
       if (/\bveena\b/.test(n)) s += 85;
@@ -1004,9 +1021,8 @@ document.addEventListener('DOMContentLoaded', () => {
       if (/premium|enhanced/.test(n)) s += 55;
       if (!v.localService) s += 25;
       if (/google/.test(n)) s += 20;
-      if (/female|woman/.test(n)) s += 20;
-      if (/\b(madhur|hemant|rishi|prabhat)\b/.test(n)) s -= 40; // Keep female voice default
-      if (/espeak|compact|albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|fred|good news|hysterical|junior|kathy|organ|trinoids|whisper|zarvox/.test(n)) s -= 100;
+      if (isMaleVoice(v)) s -= 500;
+      if (/espeak|compact|albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|good news|hysterical|junior|kathy|organ|trinoids|whisper|zarvox/.test(n)) s -= 200;
       return s;
     };
 
