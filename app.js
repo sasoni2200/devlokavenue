@@ -721,7 +721,7 @@ document.addEventListener('DOMContentLoaded', () => {
   fab.innerHTML = `<i data-lucide="bot" style="width:18px;height:18px;"></i> Ask Devi.ai`;
 
   const panel = document.createElement('div');
-  panel.className = 'chatbot-panel';
+  panel.className = 'chatbot-panel mode-voice';
   panel.innerHTML = `
     <div class="chatbot-head">
       <div class="chatbot-title">
@@ -734,13 +734,32 @@ document.addEventListener('DOMContentLoaded', () => {
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;">
-        <button class="chatbot-voice-btn" id="chatVoiceToggle" type="button" aria-label="Toggle Devi.ai Voice" title="Toggle Voice Replies">
+        <button class="chatbot-voice-btn" id="chatVoiceToggle" type="button" aria-label="Toggle Devi.ai Voice" title="Mute/Unmute Voice">
           <i data-lucide="volume-2" style="width:15px;height:15px;"></i>
         </button>
         <button class="chatbot-close" id="chatClose" aria-label="Close Chat">
           <i data-lucide="x" style="width:16px;height:16px;"></i>
         </button>
       </div>
+    </div>
+    <div class="chatbot-tabs" role="tablist">
+      <button type="button" class="chatbot-tab active" data-mode="voice" role="tab" aria-selected="true">
+        <i data-lucide="mic" style="width:14px;height:14px;"></i> Voice
+      </button>
+      <button type="button" class="chatbot-tab" data-mode="text" role="tab" aria-selected="false">
+        <i data-lucide="message-square" style="width:14px;height:14px;"></i> Text
+      </button>
+    </div>
+    <div class="voice-stage" id="voiceStage">
+      <div class="voice-orb-wrap" id="voiceOrbWrap">
+        <span class="voice-wave-ring"></span>
+        <span class="voice-wave-ring ring-2"></span>
+        <button type="button" class="voice-orb" id="voiceOrbBtn" aria-label="Tap to Speak">
+          <i data-lucide="mic" style="width:24px;height:24px;"></i>
+        </button>
+      </div>
+      <div class="voice-bars" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+      <div class="voice-status-text" id="voiceStatusText">Tap mic to speak</div>
     </div>
     <div class="chatbot-messages" id="chatMessages"></div>
     <div class="chatbot-chips-wrap">
@@ -766,7 +785,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.body.appendChild(fab);
   document.body.appendChild(panel);
   createIcons({
-    icons: { Bot, X, Send, ChevronLeft, ChevronRight, Mic, Volume2, VolumeX },
+    icons: { Bot, X, Send, ChevronLeft, ChevronRight, Mic, MessageSquare, Volume2, VolumeX },
   });
 
   const chipsPrev = panel.querySelector('#chipsPrev');
@@ -827,9 +846,15 @@ document.addEventListener('DOMContentLoaded', () => {
   const chatClose = panel.querySelector('#chatClose');
   const chatMic = panel.querySelector('#chatMic');
   const chatVoiceToggle = panel.querySelector('#chatVoiceToggle');
+  const voiceOrbWrap = panel.querySelector('#voiceOrbWrap');
+  const voiceOrbBtn = panel.querySelector('#voiceOrbBtn');
+  const voiceStatusText = panel.querySelector('#voiceStatusText');
+  const modeTabs = panel.querySelectorAll('.chatbot-tab');
+
+  let chatMode = 'voice'; // Default to Voice mode on open
 
   // Voice Output (SpeechSynthesis) & Voice Input (SpeechRecognition)
-  let voiceEnabled = false;
+  let voiceEnabled = true;
   let userMuted = false;
   let voiceSessionActive = false;
   let isSpeaking = false;
@@ -840,10 +865,20 @@ document.addEventListener('DOMContentLoaded', () => {
   let startListening = () => {};
 
   const setMicLocked = (locked) => {
-    if (!chatMic) return;
-    chatMic.disabled = locked;
-    chatMic.style.opacity = locked ? '0.45' : '1';
-    chatMic.style.pointerEvents = locked ? 'none' : 'auto';
+    [chatMic, voiceOrbBtn].forEach((btn) => {
+      if (!btn) return;
+      btn.disabled = locked;
+      btn.style.opacity = locked ? '0.55' : '1';
+      btn.style.pointerEvents = locked ? 'none' : 'auto';
+    });
+  };
+
+  const setVoiceStageState = (state, label) => {
+    if (!voiceOrbWrap || !voiceStatusText) return;
+    voiceOrbWrap.classList.remove('is-listening', 'is-speaking');
+    if (state === 'listening') voiceOrbWrap.classList.add('is-listening');
+    if (state === 'speaking') voiceOrbWrap.classList.add('is-speaking');
+    voiceStatusText.textContent = label;
   };
 
   const syncVoiceIcon = () => {
@@ -927,6 +962,7 @@ document.addEventListener('DOMContentLoaded', () => {
       utter.onstart = () => {
         isSpeaking = true;
         setMicLocked(true);
+        setVoiceStageState('speaking', 'Devi.ai is speaking...');
         if (activeRec) {
           try { activeRec.abort(); } catch (_) {}
         }
@@ -936,7 +972,8 @@ document.addEventListener('DOMContentLoaded', () => {
           if (currentToken === speechToken) {
             isSpeaking = false;
             setMicLocked(false);
-            if (voiceSessionActive && !userMuted && panel.classList.contains('open')) {
+            setVoiceStageState('idle', 'Tap mic to speak');
+            if (voiceSessionActive && chatMode === 'voice' && !userMuted && panel.classList.contains('open')) {
               startListening();
             }
           }
@@ -992,6 +1029,9 @@ document.addEventListener('DOMContentLoaded', () => {
       activeRec = null;
       chatMic.classList.remove('is-listening');
       chatInput.placeholder = 'Ask Devi.ai anything...';
+      if (!isSpeaking && !isThinking) {
+        setVoiceStageState('idle', 'Tap mic to speak');
+      }
     };
 
     const finalizeSpeech = () => {
@@ -1031,6 +1071,7 @@ document.addEventListener('DOMContentLoaded', () => {
           listening = true;
           chatMic.classList.add('is-listening');
           chatInput.placeholder = 'Listening... speak your full question';
+          setVoiceStageState('listening', 'Listening... speak your question');
         };
 
         rec.onresult = (e) => {
@@ -1077,20 +1118,54 @@ document.addEventListener('DOMContentLoaded', () => {
       }, 180);
     };
 
-    chatMic.addEventListener('click', () => {
+    const handleMicTap = () => {
       if (isThinking || isSpeaking) return;
-
       if (listening && activeRec) {
         finalizeSpeech();
         return;
       }
-
       voiceSessionActive = true;
       startListening();
-    });
-  } else if (chatMic) {
-    chatMic.style.display = 'none';
+    };
+
+    chatMic.addEventListener('click', handleMicTap);
+    if (voiceOrbBtn) voiceOrbBtn.addEventListener('click', handleMicTap);
+  } else {
+    if (chatMic) chatMic.style.display = 'none';
+    if (voiceStatusText) voiceStatusText.textContent = 'Voice input unavailable in this browser — use Text tab';
   }
+
+  // Mode Tab Switching (Voice / Text)
+  const setChatMode = (mode) => {
+    chatMode = mode;
+    panel.classList.toggle('mode-voice', mode === 'voice');
+    modeTabs.forEach((tab) => {
+      const active = tab.dataset.mode === mode;
+      tab.classList.toggle('active', active);
+      tab.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+    if (mode === 'text') {
+      voiceSessionActive = false;
+      if (activeRec) {
+        try { activeRec.abort(); } catch (_) {}
+      }
+      stopSpeech();
+      if (window.matchMedia('(pointer: fine)').matches) {
+        chatInput.focus();
+      }
+    } else if (panel.classList.contains('open')) {
+      voiceSessionActive = true;
+      if (!userMuted) {
+        voiceEnabled = true;
+        syncVoiceIcon();
+      }
+      startListening();
+    }
+  };
+
+  modeTabs.forEach((tab) => {
+    tab.addEventListener('click', () => setChatMode(tab.dataset.mode || 'voice'));
+  });
 
   const renderChips = (chips) => {
     chatChips.innerHTML = '';
@@ -1112,9 +1187,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (isOpen) {
       if (document.body.contains(teaser)) hideTeaser();
       gsap.fromTo(panel, { y: 16, opacity: 0, scale: 0.96 }, { y: 0, opacity: 1, scale: 1, duration: 0.35, ease: 'expo.out' });
-      if (window.matchMedia('(pointer: fine)').matches) {
-        chatInput.focus();
-      }
+      setChatMode('voice'); // Start in Voice Mode immediately on opening
     } else {
       voiceSessionActive = false;
       if (activeRec) {
@@ -1227,6 +1300,7 @@ document.addEventListener('DOMContentLoaded', () => {
     appendMsg(displayLabel || query, 'user');
     isThinking = true;
     setMicLocked(true);
+    setVoiceStageState('idle', 'Devi.ai is thinking...');
     const thinkingEl = appendThinking();
 
     const isPositiveConfirm = (text) => {
