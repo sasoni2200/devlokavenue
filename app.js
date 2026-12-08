@@ -866,11 +866,60 @@ document.addEventListener('DOMContentLoaded', () => {
   const voiceHintBtn = panel.querySelector('#voiceHintBtn');
   const modeTabs = panel.querySelectorAll('.chatbot-tab');
 
+  let chatMode = 'voice'; // Default to Voice mode on open
+
+  const defaultHintPool = [
+    { text: 'How can I get started?', q: 'How can I get started?' },
+    { text: 'What is trending in 2026?', q: 'What is trending in the industry right now?' },
+    { text: 'Can you build a SaaS or B2B portal?', q: 'topic_saas_b2b' },
+    { text: 'Tell me about Custom AI & Agents', q: 'topic_custom_ai' },
+  ];
+  let hintPool = defaultHintPool;
+  let hintIdx = 0;
+
+  const applyHint = () => {
+    const item = hintPool[hintIdx % hintPool.length] || defaultHintPool[0];
+    if (voiceHintBtn) {
+      voiceHintBtn.textContent = `Ask: "${item.text}"`;
+      voiceHintBtn.dataset.q = item.q;
+      voiceHintBtn.dataset.label = item.text;
+    }
+    if (chatInput && typeof listening !== 'undefined' && !listening) {
+      chatInput.placeholder = `Ask: "${item.text}"`;
+    }
+  };
+
+  const setHintPool = (nextPool) => {
+    hintPool = Array.isArray(nextPool) && nextPool.length > 0 ? nextPool : defaultHintPool;
+    hintIdx = 0;
+    applyHint();
+  };
+
+  const optToHint = (opt) => {
+    if (!opt || !opt.label) return null;
+    if (opt.q === '__menu__') return { text: 'Start over', q: '__menu__' };
+    if (opt.q === 'action_browse_services') return { text: 'What services do you offer?', q: 'action_browse_services' };
+    if (opt.q === 'action_call_info') return { text: 'What happens on the 1:1 call?', q: 'action_call_info' };
+    if (opt.q === 'action_whatsapp' || /yes,?\s*connect/i.test(opt.label)) {
+      return { text: 'Yes, connect me with your team', q: 'Yes, please connect me with your team' };
+    }
+    return { text: opt.label.replace(/^←\s*|\s*→$/g, '').trim(), q: opt.q };
+  };
+
   if (voiceHintBtn) {
-    voiceHintBtn.addEventListener('click', () => handleQuery('How can I get started?'));
+    voiceHintBtn.addEventListener('click', () => {
+      handleQuery(
+        voiceHintBtn.dataset.q || 'How can I get started?',
+        voiceHintBtn.dataset.label || 'How can I get started?'
+      );
+    });
   }
 
-  let chatMode = 'voice'; // Default to Voice mode on open
+  setInterval(() => {
+    if (!panel.classList.contains('open') || hintPool.length <= 1) return;
+    hintIdx = (hintIdx + 1) % hintPool.length;
+    applyHint();
+  }, 3000);
 
   // Voice Output (SpeechSynthesis) & Voice Input (SpeechRecognition)
   let voiceEnabled = true;
@@ -1205,6 +1254,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (isOpen) {
       if (document.body.contains(teaser)) hideTeaser();
       gsap.fromTo(panel, { y: 16, opacity: 0, scale: 0.96 }, { y: 0, opacity: 1, scale: 1, duration: 0.35, ease: 'expo.out' });
+      applyHint();
       setChatMode('voice'); // Start in Voice Mode immediately on opening
     } else {
       voiceSessionActive = false;
@@ -1311,6 +1361,7 @@ document.addEventListener('DOMContentLoaded', () => {
         thinkingEl.remove();
         appendMsg('Where are you at right now? Pick an option below:', 'bot', null, welcomeInlineOpts);
         renderChips(defaultChips);
+        setHintPool(defaultHintPool);
       }, 500);
       return;
     }
@@ -1374,6 +1425,11 @@ document.addEventListener('DOMContentLoaded', () => {
         );
         speakText(msg);
         renderChips([{ label: '← Start Over', q: '__menu__' }]);
+        setHintPool([
+          { text: 'What happens on the 1:1 call?', q: 'action_call_info' },
+          { text: 'What is trending in 2026?', q: 'What is trending in the industry right now?' },
+          { text: 'Start over', q: '__menu__' },
+        ]);
       } else if (match) {
         if (match.askConnect) {
           pendingConnectTopic = match.topicName || 'your project';
@@ -1390,6 +1446,23 @@ document.addEventListener('DOMContentLoaded', () => {
         );
         speakText(match.answer);
         renderChips(match.chips || defaultChips);
+        const contextualHints = [];
+        if (match.askConnect) {
+          contextualHints.push({ text: 'Yes, connect me with your team', q: 'Yes, please connect me with your team' });
+          contextualHints.push({ text: 'What happens on the 1:1 call?', q: 'action_call_info' });
+        }
+        (match.inlineOpts || []).forEach((o) => {
+          const h = optToHint(o);
+          if (h && !contextualHints.some((x) => x.text === h.text)) contextualHints.push(h);
+        });
+        (match.chips || []).forEach((c) => {
+          const h = optToHint(c);
+          if (h && h.q !== '__menu__' && !contextualHints.some((x) => x.text === h.text)) contextualHints.push(h);
+        });
+        if (contextualHints.length < 2) {
+          contextualHints.push({ text: 'What is trending in 2026?', q: 'What is trending in the industry right now?' });
+        }
+        setHintPool(contextualHints);
       } else {
         pendingConnectTopic = query;
         const fallbackMsg = `Thank you for asking about "${query}"! I'd be glad to have our team help you with this personally. Would you like to browse our Services page first, or may I connect you with our team directly?`;
@@ -1407,6 +1480,11 @@ document.addEventListener('DOMContentLoaded', () => {
         renderChips([
           { label: 'Yes, connect me', q: 'Yes, please connect me with your team' },
           { label: '← Start Over', q: '__menu__' },
+        ]);
+        setHintPool([
+          { text: 'Yes, connect me with your team', q: 'Yes, please connect me with your team' },
+          { text: 'What happens on the 1:1 call?', q: 'action_call_info' },
+          { text: 'What services do you offer?', q: 'action_browse_services' },
         ]);
       }
     }, 500);
