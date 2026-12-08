@@ -1007,9 +1007,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const speakText = (text) => {
     if (!voiceEnabled || userMuted || !('speechSynthesis' in window)) return;
     try {
-      if (activeRec) {
-        try { activeRec.abort(); } catch (_) {}
-      }
       window.speechSynthesis.cancel();
       const clean = text.replace(/[\n•→]+/g, '. ').replace(/\s+/g, ' ').trim();
       if (!clean) return;
@@ -1029,9 +1026,9 @@ document.addEventListener('DOMContentLoaded', () => {
       utter.onstart = () => {
         if (currentToken !== speechToken) return;
         isSpeaking = true;
-        setVoiceStageState('speaking', 'Devi.ai is speaking... (tap mic to interrupt)');
-        if (activeRec) {
-          try { activeRec.abort(); } catch (_) {}
+        setVoiceStageState('speaking', 'Devi.ai is speaking... (speak or tap mic to interrupt)');
+        if (voiceSessionActive && chatMode === 'voice' && !userMuted && panel.classList.contains('open') && !listening) {
+          startListening();
         }
       };
       utter.onend = () => {
@@ -1039,12 +1036,14 @@ document.addEventListener('DOMContentLoaded', () => {
           if (currentToken === speechToken) {
             isSpeaking = false;
             setMicLocked(false);
-            setVoiceStageState('idle', 'Tap mic to speak');
-            if (voiceSessionActive && chatMode === 'voice' && !userMuted && panel.classList.contains('open')) {
-              startListening();
+            if (!listening) {
+              setVoiceStageState('idle', 'Tap mic to speak');
+              if (voiceSessionActive && chatMode === 'voice' && !userMuted && panel.classList.contains('open')) {
+                startListening();
+              }
             }
           }
-        }, 420);
+        }, 320);
       };
       utter.onerror = () => {
         if (currentToken === speechToken) {
@@ -1074,14 +1073,43 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  const isEchoOfBot = (transcript) => {
+  const normalizeSpeech = (s) => s.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+
+  const isEchoOfBot = (transcript, duringSpeech = false) => {
     if (!lastSpokenText) return false;
-    const t = transcript.toLowerCase().trim();
-    const words = t.split(/\s+/).filter((w) => w.length > 0);
-    // Never treat short replies ("yes", "ok", "sure", "website", "branding", etc.) as echo
-    if (words.length < 5) return false;
-    const matches = words.filter((w) => w.length > 2 && lastSpokenText.includes(w)).length;
-    return matches / words.length >= 0.8;
+    const normT = normalizeSpeech(transcript);
+    const normBot = normalizeSpeech(lastSpokenText);
+    if (!normT) return false;
+    // Direct substring echo while Devi.ai is actively speaking (catches 2-4 word speaker bleed)
+    if (duringSpeech && normT.length >= 6 && normBot.includes(normT)) return true;
+    const words = normT.split(' ').filter((w) => w.length > 0);
+    if (words.length < (duringSpeech ? 2 : 5)) return false;
+    const matches = words.filter((w) => w.length > 2 && normBot.includes(w)).length;
+    return matches / words.length >= (duringSpeech ? 0.65 : 0.8);
+  };
+
+  const isInterruptOnlyCommand = (text) => {
+    const norm = normalizeSpeech(text);
+    return /^(stop|wait|hold on|pause|quiet|shut up|cancel|excuse me|hey devi|devi)$/.test(norm);
+  };
+
+  const isNoiseOrFiller = (text, confidence = 1, isFinal = false) => {
+    const norm = normalizeSpeech(text);
+    if (!norm) return true;
+    // Reject low-confidence final transcripts caused by ambient noise
+    if (isFinal && typeof confidence === 'number' && confidence > 0 && confidence < 0.55) return true;
+    // Reject single filler sounds / coughs / ambient pops
+    if (/^(uh|um|ah|hm|hmm|mhm|er|oh|eh)+$/.test(norm)) return true;
+    return false;
+  };
+
+  const isValidBargeIn = (text, confidence, isFinal) => {
+    if (isNoiseOrFiller(text, confidence, isFinal)) return false;
+    if (isEchoOfBot(text, true)) return false;
+    const norm = normalizeSpeech(text);
+    if (/\b(stop|wait|hold on|pause|quiet|cancel|next|skip|devi|excuse me|yes|no)\b/.test(norm)) return true;
+    const words = norm.split(' ').filter((w) => w.length >= 2);
+    return words.length >= 2 && norm.length >= 6;
   };
 
   const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -1111,23 +1139,29 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       resetMicUI();
       chatInput.value = '';
-      if (text && !isSpeaking && !isEchoOfBot(text)) {
-        if (!userMuted) {
-          voiceEnabled = true;
-          syncVoiceIcon();
-        }
-        handleQuery(text);
+      if (!text || isNoiseOrFiller(text, 1, false) || isEchoOfBot(text, isSpeaking)) return;
+      if (isInterruptOnlyCommand(text)) {
+        stopSpeech();
+        voiceSessionActive = true;
+        setVoiceStageState('listening', 'Listening... ask your next question');
+        startListening();
+        return;
       }
+      stopSpeech();
+      if (!userMuted) {
+        voiceEnabled = true;
+        syncVoiceIcon();
+      }
+      handleQuery(text);
     };
 
     startListening = () => {
-      if (listening || isThinking || isSpeaking || !panel.classList.contains('open')) return;
-      stopSpeech();
+      if (listening || isThinking || !panel.classList.contains('open')) return;
       finalTranscript = '';
       latestTranscript = '';
 
       setTimeout(() => {
-        if (isThinking || isSpeaking || !panel.classList.contains('open')) return;
+        if (listening || isThinking || !panel.classList.contains('open')) return;
         const rec = new SpeechRec();
         rec.lang = 'en-IN';
         rec.continuous = true;
@@ -1138,41 +1172,74 @@ document.addEventListener('DOMContentLoaded', () => {
         rec.onstart = () => {
           listening = true;
           chatMic.classList.add('is-listening');
-          chatInput.placeholder = 'Listening... speak your full question';
-          setVoiceStageState('listening', 'Listening... speak your question');
+          chatInput.placeholder = 'Listening... speak your command';
+          if (!isSpeaking) {
+            setVoiceStageState('listening', 'Listening... speak your question');
+          }
         };
 
         rec.onresult = (e) => {
-          if (isSpeaking) return;
           let interim = '';
           let rebuiltFinal = '';
+          let lastConfidence = 1;
+          let lastIsFinal = false;
+
           for (let i = 0; i < e.results.length; i++) {
-            const part = e.results[i][0]?.transcript || '';
-            if (e.results[i].isFinal) {
-              rebuiltFinal += part + ' ';
+            const res = e.results[i];
+            const part = res[0]?.transcript || '';
+            const conf = res[0]?.confidence;
+            lastConfidence = typeof conf === 'number' ? conf : 1;
+            lastIsFinal = Boolean(res.isFinal);
+
+            if (res.isFinal) {
+              if (!isNoiseOrFiller(part, lastConfidence, true) && !isEchoOfBot(part, isSpeaking)) {
+                rebuiltFinal += part + ' ';
+              }
             } else {
               interim += part;
             }
           }
+
           finalTranscript = rebuiltFinal.trim();
-          latestTranscript = (finalTranscript + ' ' + interim).trim();
-          if (latestTranscript && !isEchoOfBot(latestTranscript)) {
+          const candidate = (finalTranscript + ' ' + interim).trim();
+
+          if (isSpeaking) {
+            if (!isValidBargeIn(candidate, lastConfidence, lastIsFinal)) {
+              return; // Ignore background noise and speaker echo while Devi.ai speaks
+            }
+            // Valid user barge-in! Interrupt Devi.ai immediately and listen for the command
+            stopSpeech();
+            setVoiceStageState('listening', 'Listening... speak your command');
+          } else if (isNoiseOrFiller(candidate, lastConfidence, lastIsFinal) || isEchoOfBot(candidate, false)) {
+            return;
+          }
+
+          latestTranscript = candidate;
+          if (latestTranscript) {
             chatInput.value = latestTranscript;
           }
 
           clearTimeout(silenceTimer);
           silenceTimer = setTimeout(() => {
             if (listening) finalizeSpeech();
-          }, 2000);
+          }, 1500);
         };
 
         rec.onerror = () => resetMicUI();
         rec.onend = () => {
           if (listening) {
             clearTimeout(silenceTimer);
-            silenceTimer = setTimeout(() => {
-              finalizeSpeech();
-            }, 600);
+            const pendingText = (latestTranscript || finalTranscript).trim();
+            if (pendingText && !isNoiseOrFiller(pendingText, 1, false) && !isEchoOfBot(pendingText, isSpeaking)) {
+              silenceTimer = setTimeout(() => {
+                finalizeSpeech();
+              }, 450);
+            } else {
+              resetMicUI();
+              if (voiceSessionActive && chatMode === 'voice' && !userMuted && !isThinking && panel.classList.contains('open')) {
+                startListening();
+              }
+            }
           } else {
             resetMicUI();
           }
