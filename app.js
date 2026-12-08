@@ -1016,7 +1016,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
       lastSpokenText = clean.toLowerCase();
       isSpeaking = true;
-      setMicLocked(true);
 
       const currentToken = ++speechToken;
       // Speak as one smooth utterance (avoid choppy restarts between sentences)
@@ -1028,9 +1027,9 @@ document.addEventListener('DOMContentLoaded', () => {
       utter.volume = 0.95;
 
       utter.onstart = () => {
+        if (currentToken !== speechToken) return;
         isSpeaking = true;
-        setMicLocked(true);
-        setVoiceStageState('speaking', 'Devi.ai is speaking...');
+        setVoiceStageState('speaking', 'Devi.ai is speaking... (tap mic to interrupt)');
         if (activeRec) {
           try { activeRec.abort(); } catch (_) {}
         }
@@ -1048,8 +1047,10 @@ document.addEventListener('DOMContentLoaded', () => {
         }, 420);
       };
       utter.onerror = () => {
-        isSpeaking = false;
-        setMicLocked(false);
+        if (currentToken === speechToken) {
+          isSpeaking = false;
+          setMicLocked(false);
+        }
       };
       window.speechSynthesis.speak(utter);
     } catch (_) {
@@ -1095,7 +1096,7 @@ document.addEventListener('DOMContentLoaded', () => {
       listening = false;
       activeRec = null;
       chatMic.classList.remove('is-listening');
-      chatInput.placeholder = 'Ask Devi.ai anything...';
+      applyHint();
       if (!isSpeaking && !isThinking) {
         setVoiceStageState('idle', 'Tap mic to speak');
       }
@@ -1186,7 +1187,13 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const handleMicTap = () => {
-      if (isThinking || isSpeaking) return;
+      if (isThinking) return;
+      if (isSpeaking) {
+        stopSpeech();
+        voiceSessionActive = true;
+        startListening();
+        return;
+      }
       if (listening && activeRec) {
         finalizeSpeech();
         return;
@@ -1353,6 +1360,13 @@ document.addEventListener('DOMContentLoaded', () => {
   const handleQuery = (raw, displayLabel = null) => {
     const query = raw.trim();
     if (!query) return;
+
+    stopSpeech();
+    if (activeRec) {
+      listening = false;
+      try { activeRec.abort(); } catch (_) {}
+      activeRec = null;
+    }
 
     if (query === '__menu__') {
       appendMsg('Start Over', 'user');
