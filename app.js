@@ -1021,7 +1021,11 @@ document.addEventListener('DOMContentLoaded', () => {
         activeRec = null;
       }
       window.speechSynthesis.cancel();
-      const clean = text.replace(/[\n•→]+/g, '. ').replace(/\s+/g, ' ').trim();
+      const clean = text
+        .replace(/\b1\s*:\s*1\b/g, 'one-on-one')
+        .replace(/[\n•→]+/g, '. ')
+        .replace(/\s+/g, ' ')
+        .trim();
       if (!clean) return;
 
       lastSpokenText = clean.toLowerCase();
@@ -1529,10 +1533,13 @@ document.addEventListener('DOMContentLoaded', () => {
         } else {
           pendingConnectTopic = null;
         }
+        const waMsg =
+          match.waDirect ||
+          `Hi Devlok Avenue! I chatted with Devi.ai about ${match.topicName || query} and would like to connect with your team.`;
         appendMsg(
           match.answer,
           'bot',
-          match.waDirect || null,
+          waMsg,
           match.inlineOpts || null,
           Boolean(match.callBtn),
           match.pageLink || null
@@ -1559,10 +1566,11 @@ document.addEventListener('DOMContentLoaded', () => {
       } else {
         pendingConnectTopic = query;
         const fallbackMsg = `Thank you for asking about "${query}"! I'd be glad to have our team help you with this personally. Would you like to browse our Services page first, or may I connect you with our team directly?`;
+        const fallbackWa = `Hi Devlok Avenue! I asked Devi.ai about "${query}" and would like to connect with your team.`;
         appendMsg(
           fallbackMsg,
           'bot',
-          null,
+          fallbackWa,
           [
             { label: 'Yes, connect me on WhatsApp', q: 'Yes, please connect me with your team' },
             { label: 'Browse Services →', q: 'action_browse_services' },
