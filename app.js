@@ -86,10 +86,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // 0. Apple-Smooth Lenis Smooth Scroll synced with GSAP ScrollTrigger
   const lenis = new Lenis({
-    duration: 1.15,
+    duration: 1.25,
     easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
     smoothWheel: true,
-    wheelMultiplier: 0.95,
+    wheelMultiplier: 0.9,
+    touchMultiplier: 1.4,
   });
 
   lenis.on('scroll', ScrollTrigger.update);
@@ -97,6 +98,11 @@ document.addEventListener('DOMContentLoaded', () => {
     lenis.raf(time * 1000);
   });
   gsap.ticker.lagSmoothing(0);
+
+  window.addEventListener('load', () => {
+    lenis.resize();
+    ScrollTrigger.refresh();
+  });
 
   // Smooth anchor navigation with Lenis
   document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
@@ -285,20 +291,20 @@ document.addEventListener('DOMContentLoaded', () => {
         const els = isGroup ? Array.from(target.children) : [target];
         gsap.fromTo(
           els,
-          { y: 18, opacity: 0.15 },
+          { y: 16, opacity: 0.25 },
           {
             y: 0,
             opacity: 1,
-            duration: 0.48,
+            duration: 0.55,
             stagger: isGroup ? 0.05 : 0,
-            ease: 'power2.out',
+            ease: 'expo.out',
             clearProps: 'transform,opacity',
           }
         );
         obs.unobserve(target);
       });
     },
-    { rootMargin: '180px 0px', threshold: 0 }
+    { rootMargin: '220px 0px', threshold: 0 }
   );
 
   revealGroups.forEach((selector) => {
