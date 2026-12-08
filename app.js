@@ -921,19 +921,41 @@ document.addEventListener('DOMContentLoaded', () => {
     applyHint();
   }, 3000);
 
-  // Voice Output (SpeechSynthesis) & Voice Input (SpeechRecognition)
+  // Voice Output (EasyVoice Kokoro-82M + Browser Neural Fallback) & Voice Input (SpeechRecognition)
+  const EASYVOICE_ENDPOINT = 'https://easyvoice.ae/api/v1/audio/speech';
+  const EASYVOICE_KEY = 'ev_c9d6e8e6130e01609c0f065f475b636cd22e6eeb6d4f7ee20b19dd4ba4d0d144';
+  const EASYVOICE_MODEL = 'kokoro-82m';
+  const EASYVOICE_VOICE = 'af_aoede';
+
   const isIOS = /iPad|iPhone|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent) || isIOS;
+  const ttsAudio = new Audio();
+  ttsAudio.preload = 'auto';
+  const ttsAudioCache = new Map();
+  let ttsAbortCtrl = null;
   let iosSpeechUnlocked = false;
   const unlockIOSSpeech = () => {
-    if (iosSpeechUnlocked || !('speechSynthesis' in window)) return;
+    if (iosSpeechUnlocked) return;
+    iosSpeechUnlocked = true;
     try {
-      const warm = new SpeechSynthesisUtterance(' ');
-      warm.volume = 0;
-      warm.rate = 10;
-      window.speechSynthesis.speak(warm);
-      iosSpeechUnlocked = true;
+      // Unlock HTML5 Audio on iOS Safari within user gesture
+      ttsAudio.src = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+      const p = ttsAudio.play();
+      if (p && typeof p.then === 'function') {
+        p.then(() => {
+          ttsAudio.pause();
+          ttsAudio.currentTime = 0;
+        }).catch(() => {});
+      }
     } catch (_) {}
+    if ('speechSynthesis' in window) {
+      try {
+        const warm = new SpeechSynthesisUtterance(' ');
+        warm.volume = 0;
+        warm.rate = 10;
+        window.speechSynthesis.speak(warm);
+      } catch (_) {}
+    }
   };
 
   let voiceEnabled = true;
@@ -1037,6 +1059,14 @@ document.addEventListener('DOMContentLoaded', () => {
     speechToken++;
     clearTimeout(speechWatchdog);
     speechWatchdog = null;
+    if (ttsAbortCtrl) {
+      try { ttsAbortCtrl.abort(); } catch (_) {}
+      ttsAbortCtrl = null;
+    }
+    try {
+      ttsAudio.pause();
+      ttsAudio.currentTime = 0;
+    } catch (_) {}
     if ('speechSynthesis' in window && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) {
       window.speechSynthesis.cancel();
     }
@@ -1094,35 +1124,30 @@ document.addEventListener('DOMContentLoaded', () => {
     return chunks.length > 0 ? chunks : [text];
   };
 
-  const speakText = (text) => {
-    if (!voiceEnabled || userMuted || !('speechSynthesis' in window)) return;
-    try {
-      // Stop recognition while TTS plays through laptop/phone speakers to prevent self-listening
-      if (activeRec) {
-        listening = false;
-        try { activeRec.abort(); } catch (_) {}
-        activeRec = null;
-      }
-      const wasBusy = window.speechSynthesis.speaking || window.speechSynthesis.pending;
-      if (wasBusy) {
-        window.speechSynthesis.cancel();
-      }
-      const clean = formatForSpeech(text);
-      if (!clean) return;
-
-      lastSpokenText = clean.toLowerCase();
-      isSpeaking = true;
-      setMicLocked(false);
-
-      const currentToken = ++speechToken;
-      clearTimeout(speechWatchdog);
-      speechWatchdog = setTimeout(() => {
-        if (currentToken === speechToken && isSpeaking) {
-          isSpeaking = false;
-          setMicLocked(false);
-          setVoiceStageState('idle', 'Tap mic to speak');
+  const finishSpeechTurn = (currentToken) => {
+    clearTimeout(speechWatchdog);
+    // Wait 650ms for speaker reverb tail to clear before re-opening the mic
+    setTimeout(() => {
+      if (currentToken === speechToken) {
+        isSpeaking = false;
+        setMicLocked(false);
+        setVoiceStageState('idle', 'Tap mic to speak');
+        if (!isIOS && voiceSessionActive && chatMode === 'voice' && !userMuted && panel.classList.contains('open') && !listening) {
+          startListening(true);
         }
-      }, Math.max(8000, clean.length * 100));
+      }
+    }, 650);
+  };
+
+  const speakWithBrowserTTS = (clean, currentToken) => {
+    if (currentToken !== speechToken || !('speechSynthesis' in window)) {
+      isSpeaking = false;
+      setMicLocked(false);
+      return;
+    }
+    try {
+      const wasBusy = window.speechSynthesis.speaking || window.speechSynthesis.pending;
+      if (wasBusy) window.speechSynthesis.cancel();
 
       const voice = pickNaturalVoice();
       const isNeural = voice && /natural|neural|online|premium|enhanced|multilingual|siri/i.test(voice.name);
@@ -1131,17 +1156,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const speakChunk = (idx) => {
         if (currentToken !== speechToken) return;
         if (idx >= chunks.length) {
-          clearTimeout(speechWatchdog);
-          setTimeout(() => {
-            if (currentToken === speechToken) {
-              isSpeaking = false;
-              setMicLocked(false);
-              setVoiceStageState('idle', 'Tap mic to speak');
-              if (!isIOS && voiceSessionActive && chatMode === 'voice' && !userMuted && panel.classList.contains('open') && !listening) {
-                startListening(true);
-              }
-            }
-          }, 650);
+          finishSpeechTurn(currentToken);
           return;
         }
 
@@ -1178,7 +1193,6 @@ document.addEventListener('DOMContentLoaded', () => {
         window.speechSynthesis.speak(utter);
       };
 
-      // On iOS, calling cancel() and speak() in the exact same tick can drop the utterance
       if (isIOS && wasBusy) {
         setTimeout(() => speakChunk(0), 60);
       } else {
@@ -1188,6 +1202,93 @@ document.addEventListener('DOMContentLoaded', () => {
       clearTimeout(speechWatchdog);
       isSpeaking = false;
       setMicLocked(false);
+    }
+  };
+
+  const speakText = async (text) => {
+    if (!voiceEnabled || userMuted) return;
+    // Stop recognition while TTS plays through laptop/phone speakers to prevent self-listening
+    if (activeRec) {
+      listening = false;
+      try { activeRec.abort(); } catch (_) {}
+      activeRec = null;
+    }
+    if (ttsAbortCtrl) {
+      try { ttsAbortCtrl.abort(); } catch (_) {}
+      ttsAbortCtrl = null;
+    }
+    try {
+      ttsAudio.pause();
+      ttsAudio.currentTime = 0;
+    } catch (_) {}
+
+    const clean = formatForSpeech(text);
+    if (!clean) return;
+
+    lastSpokenText = clean.toLowerCase();
+    isSpeaking = true;
+    setMicLocked(false);
+
+    const currentToken = ++speechToken;
+    clearTimeout(speechWatchdog);
+    speechWatchdog = setTimeout(() => {
+      if (currentToken === speechToken && isSpeaking) {
+        isSpeaking = false;
+        setMicLocked(false);
+        setVoiceStageState('idle', 'Tap mic to speak');
+      }
+    }, Math.max(10000, clean.length * 110));
+
+    try {
+      let audioUrl = ttsAudioCache.get(clean);
+      if (!audioUrl) {
+        ttsAbortCtrl = new AbortController();
+        const res = await fetch(EASYVOICE_ENDPOINT, {
+          method: 'POST',
+          signal: ttsAbortCtrl.signal,
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${EASYVOICE_KEY}`,
+          },
+          body: JSON.stringify({
+            model: EASYVOICE_MODEL,
+            voice: EASYVOICE_VOICE,
+            input: clean,
+          }),
+        });
+        if (!res.ok) throw new Error(`EasyVoice HTTP ${res.status}`);
+        const blob = await res.blob();
+        audioUrl = URL.createObjectURL(blob);
+        ttsAudioCache.set(clean, audioUrl);
+      }
+
+      if (currentToken !== speechToken) return;
+      ttsAudio.src = audioUrl;
+      ttsAudio.onplay = () => {
+        if (currentToken !== speechToken) return;
+        isSpeaking = true;
+        setMicLocked(false);
+        setVoiceStageState('speaking', 'Devi.ai is speaking... (tap mic to interrupt)');
+        if (activeRec) {
+          listening = false;
+          try { activeRec.abort(); } catch (_) {}
+          activeRec = null;
+        }
+      };
+      ttsAudio.onended = () => {
+        if (currentToken === speechToken) {
+          finishSpeechTurn(currentToken);
+        }
+      };
+      ttsAudio.onerror = () => {
+        if (currentToken === speechToken) {
+          speakWithBrowserTTS(clean, currentToken);
+        }
+      };
+      await ttsAudio.play();
+    } catch (err) {
+      if (currentToken !== speechToken || err?.name === 'AbortError') return;
+      speakWithBrowserTTS(clean, currentToken);
     }
   };
 
