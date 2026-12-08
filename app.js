@@ -37,6 +37,8 @@ import {
   LayoutGrid,
   Search,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -155,6 +157,8 @@ document.addEventListener('DOMContentLoaded', () => {
       LayoutGrid,
       Search,
       ChevronDown,
+      ChevronLeft,
+      ChevronRight,
     },
   });
 
@@ -701,7 +705,15 @@ document.addEventListener('DOMContentLoaded', () => {
       </button>
     </div>
     <div class="chatbot-messages" id="chatMessages"></div>
-    <div class="chatbot-chips" id="chatChips"></div>
+    <div class="chatbot-chips-wrap">
+      <button type="button" class="chips-arrow" id="chipsPrev" aria-label="Scroll options left">
+        <i data-lucide="chevron-left" style="width:14px;height:14px;"></i>
+      </button>
+      <div class="chatbot-chips" id="chatChips"></div>
+      <button type="button" class="chips-arrow" id="chipsNext" aria-label="Scroll options right">
+        <i data-lucide="chevron-right" style="width:14px;height:14px;"></i>
+      </button>
+    </div>
     <form class="chatbot-input-row" id="chatForm">
       <input type="text" class="chatbot-input" id="chatInput" placeholder="Ask Devi.ai anything..." autocomplete="off" />
       <button type="submit" class="chatbot-send" aria-label="Send">
@@ -713,8 +725,19 @@ document.addEventListener('DOMContentLoaded', () => {
   document.body.appendChild(fab);
   document.body.appendChild(panel);
   createIcons({
-    icons: { Bot, X, Send },
+    icons: { Bot, X, Send, ChevronLeft, ChevronRight },
   });
+
+  const chipsPrev = panel.querySelector('#chipsPrev');
+  const chipsNext = panel.querySelector('#chipsNext');
+  if (chipsPrev && chipsNext) {
+    chipsPrev.addEventListener('click', () => {
+      panel.querySelector('#chatChips').scrollBy({ left: -140, behavior: 'smooth' });
+    });
+    chipsNext.addEventListener('click', () => {
+      panel.querySelector('#chatChips').scrollBy({ left: 140, behavior: 'smooth' });
+    });
+  }
 
   // Page-aware intriguing teaser bubble above Devi.ai button
   const path = window.location.pathname.toLowerCase();
@@ -782,7 +805,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (isOpen) {
       if (document.body.contains(teaser)) hideTeaser();
       gsap.fromTo(panel, { y: 16, opacity: 0, scale: 0.96 }, { y: 0, opacity: 1, scale: 1, duration: 0.35, ease: 'expo.out' });
-      chatInput.focus();
+      if (window.matchMedia('(pointer: fine)').matches) {
+        chatInput.focus();
+      }
     }
   };
 

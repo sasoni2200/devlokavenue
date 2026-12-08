@@ -2386,13 +2386,51 @@ a {
   }
 }
 
+.chatbot-chips-wrap {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px 10px;
+}
+
+.chips-arrow {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid rgba(226, 232, 240, 0.95);
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--text-secondary);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.chips-arrow:hover {
+  background: #fff;
+  color: var(--accent-indigo);
+}
+
 .chatbot-chips {
-  padding: 4px 16px 10px;
+  flex: 1;
+  min-width: 0;
+  padding: 2px 2px;
   display: flex;
   flex-wrap: nowrap;
   overflow-x: auto;
+  scroll-behavior: smooth;
   gap: 6px;
   scrollbar-width: none;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .chips-arrow {
+    display: none;
+  }
+  .chatbot-chips-wrap {
+    padding: 4px 14px 10px;
+  }
 }
 
 .chatbot-chips::-webkit-scrollbar {
