@@ -874,10 +874,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const scoreVoice = (v) => {
       const n = `${v.name} ${v.lang}`.toLowerCase();
       let s = 0;
+      if (/\bsonia\b/.test(n)) s += 90;
       if (/natural|neural|online/.test(n)) s += 50;
       if (/premium|enhanced/.test(n)) s += 45;
       if (/google uk english female|google us english/.test(n)) s += 40;
-      if (/aria|jenny|sonia|neerja|ava|zoe|allison|samantha|karen|serena|veena|libby/.test(n)) s += 30;
+      if (/aria|jenny|neerja|ava|zoe|allison|samantha|karen|serena|veena|libby/.test(n)) s += 30;
       if (/google/.test(n)) s += 15;
       if (/female/.test(n)) s += 10;
       if (/espeak|compact|albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|fred|good news|hysterical|junior|kathy|organ|trinoids|whisper|zarvox/.test(n)) s -= 100;
@@ -934,8 +935,8 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         const utter = new SpeechSynthesisUtterance(chunk);
         if (voice) utter.voice = voice;
-        utter.rate = 0.96;
-        utter.pitch = 1.04;
+        utter.rate = 0.95;
+        utter.pitch = 1.08;
         utter.volume = 0.95;
         utter.onstart = () => {
           isSpeaking = true;
@@ -945,7 +946,7 @@ document.addEventListener('DOMContentLoaded', () => {
           }
         };
         utter.onend = () => {
-          setTimeout(speakNext, 110);
+          setTimeout(speakNext, 95);
         };
         utter.onerror = () => {
           isSpeaking = false;
@@ -1178,7 +1179,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Initial welcome message asking user's current status with clickable options
   appendMsg(
-    "Hey there! I'm Devi.ai, your digital strategist at Devlok Avenue (Since 2017). Where are you at right now so I can guide you best?",
+    "Hello and welcome! I'm Devi.ai, your friendly digital strategist at Devlok Avenue (Since 2017). I'd love to help you today — where are you at right now?",
     'bot',
     null,
     welcomeInlineOpts
