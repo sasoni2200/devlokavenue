@@ -921,9 +921,8 @@ document.addEventListener('DOMContentLoaded', () => {
     applyHint();
   }, 3000);
 
-  // Voice Output (EasyVoice Kokoro-82M + Browser Neural Fallback) & Voice Input (SpeechRecognition)
-  const EASYVOICE_ENDPOINT = 'https://easyvoice.ae/api/v1/audio/speech';
-  const EASYVOICE_KEY = 'ev_c9d6e8e6130e01609c0f065f475b636cd22e6eeb6d4f7ee20b19dd4ba4d0d144';
+  // Voice Output (EasyVoice Kokoro-82M via Cloudflare Worker + Browser Neural Fallback) & Voice Input
+  const EASYVOICE_ENDPOINT = 'https://devi-tts.sagar-soni-may1998.workers.dev';
   const EASYVOICE_MODEL = 'kokoro-82m';
   const EASYVOICE_VOICE = 'af_aoede';
 
@@ -1248,7 +1247,6 @@ document.addEventListener('DOMContentLoaded', () => {
           signal: ttsAbortCtrl.signal,
           headers: {
             'Content-Type': 'application/json',
-            Authorization: `Bearer ${EASYVOICE_KEY}`,
           },
           body: JSON.stringify({
             model: EASYVOICE_MODEL,
