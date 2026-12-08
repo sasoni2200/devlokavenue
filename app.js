@@ -973,18 +973,30 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const pickNaturalVoice = () => {
     loadVoices();
-    const isIndianVoice = (v) =>
+    const isHindiVoice = (v) =>
+      /^hi([-_]IN)?$/i.test(v.lang) ||
+      /\b(hindi|हिन्दी|swara|lekha|kalpana|kiyara)\b/i.test(`${v.name} ${v.lang}`);
+
+    const isIndianEnglishVoice = (v) =>
       /^en[-_]IN$/i.test(v.lang) ||
       /\b(india|indian|neerja|veena|heera|rishi|prabhat|aditi|kavya|ananya|raveena)\b/i.test(`${v.name} ${v.lang}`);
 
-    const indianVoices = cachedVoices.filter(isIndianVoice);
-    const pool = indianVoices.length > 0 ? indianVoices : cachedVoices.filter((v) => /^en/i.test(v.lang));
+    const hindiVoices = cachedVoices.filter(isHindiVoice);
+    const indianEnVoices = cachedVoices.filter(isIndianEnglishVoice);
+    const pool =
+      hindiVoices.length > 0
+        ? hindiVoices
+        : indianEnVoices.length > 0
+          ? indianEnVoices
+          : cachedVoices.filter((v) => /^en/i.test(v.lang));
     if (pool.length === 0) return null;
 
     const scoreVoice = (v) => {
       const n = `${v.name} ${v.lang}`.toLowerCase();
       let s = 0;
-      if (isIndianVoice(v)) s += 200; // Hard override: always prefer Indian English across all devices
+      if (isHindiVoice(v)) s += 300; // Default to Hindi female voice across all devices
+      if (isIndianEnglishVoice(v)) s += 180;
+      if (/\b(swara|lekha|kalpana|kiyara)\b/.test(n)) s += 100;
       if (/\bneerja\b/.test(n)) s += 95;
       if (/\bveena\b/.test(n)) s += 85;
       if (/\b(heera|aditi|raveena|kavya|ananya)\b/.test(n)) s += 75;
@@ -992,8 +1004,8 @@ document.addEventListener('DOMContentLoaded', () => {
       if (/premium|enhanced/.test(n)) s += 55;
       if (!v.localService) s += 25;
       if (/google/.test(n)) s += 20;
-      if (/female|woman/.test(n)) s += 15;
-      if (/\b(rishi|prabhat)\b/.test(n)) s -= 10; // Prefer female Indian voice first for Devi.ai
+      if (/female|woman/.test(n)) s += 20;
+      if (/\b(madhur|hemant|rishi|prabhat)\b/.test(n)) s -= 40; // Keep female voice default
       if (/espeak|compact|albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|fred|good news|hysterical|junior|kathy|organ|trinoids|whisper|zarvox/.test(n)) s -= 100;
       return s;
     };
@@ -1036,11 +1048,12 @@ document.addEventListener('DOMContentLoaded', () => {
       // Speak as one smooth utterance (avoid choppy restarts between sentences)
       const voice = pickNaturalVoice();
       const utter = new SpeechSynthesisUtterance(clean);
-      utter.lang = 'en-IN';
+      utter.lang = voice ? voice.lang : 'hi-IN';
       if (voice) utter.voice = voice;
-      utter.rate = 0.98;
-      utter.pitch = 1.0; // Natural pitch without formant distortion
-      utter.volume = 0.95;
+      // Warm, upbeat, enthusiastic & positive female delivery
+      utter.rate = 1.03;
+      utter.pitch = 1.12;
+      utter.volume = 0.98;
 
       utter.onstart = () => {
         if (currentToken !== speechToken) return;
