@@ -1546,8 +1546,21 @@ document.addEventListener('DOMContentLoaded', () => {
       return bestScore >= 2 ? best : null;
     };
 
-    const positiveReply = pendingConnectTopic && isPositiveConfirm(query);
+    const positiveReply =
+      (pendingConnectTopic && isPositiveConfirm(query)) ||
+      /^yes,?\s*please connect me/i.test(query);
     const match = positiveReply ? null : findBestMatch(query);
+
+    const pendingTopicForRedirect = pendingConnectTopic || 'getting started with Devlok Avenue';
+    if (positiveReply) {
+      pendingConnectTopic = null;
+      const waText = `Hi Devlok Avenue! I chatted with Devi.ai and would like to connect with your team about:\n• Topic: ${pendingTopicForRedirect}\n\nPlease share next steps and pricing!`;
+      const waUrl = `https://wa.me/919131685929?text=${encodeURIComponent(waText)}`;
+      const waWin = window.open(waUrl, '_blank', 'noopener,noreferrer');
+      if (!waWin || waWin.closed || typeof waWin.closed === 'undefined') {
+        window.location.href = waUrl;
+      }
+    }
 
     setTimeout(() => {
       thinkingEl.remove();
@@ -1555,11 +1568,8 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!voiceEnabled || userMuted) setMicLocked(false);
 
       if (positiveReply) {
-        const topic = pendingConnectTopic;
-        pendingConnectTopic = null;
-        const waText = `Hi Devlok Avenue! I chatted with Devi.ai and would like to connect with your team about:\n• Topic: ${topic}\n\nPlease share next steps and pricing!`;
-        const waUrl = `https://wa.me/919131685929?text=${encodeURIComponent(waText)}`;
-        const msg = `Awesome! Taking you to WhatsApp now so you can connect with our team about ${topic} right away:`;
+        const waText = `Hi Devlok Avenue! I chatted with Devi.ai and would like to connect with your team about:\n• Topic: ${pendingTopicForRedirect}\n\nPlease share next steps and pricing!`;
+        const msg = `Awesome! Taking you to WhatsApp now so you can connect with our team about ${pendingTopicForRedirect} right away:`;
         appendMsg(
           msg,
           'bot',
@@ -1574,12 +1584,8 @@ document.addEventListener('DOMContentLoaded', () => {
           { text: 'What is trending in 2026?', q: 'What is trending in the industry right now?' },
           { text: 'Start over', q: '__menu__' },
         ]);
-        const waWin = window.open(waUrl, '_blank', 'noopener,noreferrer');
-        if (!waWin) {
-          window.location.href = waUrl;
-        }
       } else if (match) {
-        if (match.askConnect) {
+        if (match.askConnect || match.topicName) {
           pendingConnectTopic = match.topicName || 'your project';
         } else {
           pendingConnectTopic = null;
