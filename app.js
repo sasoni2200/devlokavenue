@@ -1014,12 +1014,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const isEchoOfBot = (transcript) => {
     if (!lastSpokenText) return false;
     const t = transcript.toLowerCase().trim();
-    if (t.length < 4) return true;
-    if (lastSpokenText.includes(t)) return true;
-    const words = t.split(/\s+/).filter((w) => w.length > 2);
-    if (words.length === 0) return false;
-    const matches = words.filter((w) => lastSpokenText.includes(w)).length;
-    return matches / words.length >= 0.7;
+    const words = t.split(/\s+/).filter((w) => w.length > 0);
+    // Never treat short replies ("yes", "ok", "sure", "website", "branding", etc.) as echo
+    if (words.length < 5) return false;
+    const matches = words.filter((w) => w.length > 2 && lastSpokenText.includes(w)).length;
+    return matches / words.length >= 0.8;
   };
 
   const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
