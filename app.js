@@ -1009,23 +1009,23 @@ document.addEventListener('DOMContentLoaded', () => {
   const pickNaturalVoice = () => {
     loadVoices();
     const isMaleVoice = (v) =>
-      /\b(male|man|boy|madhur|hemant|rishi|prabhat|neel|arjun|kalidas|david|mark|daniel|alex|fred|george|james|oliver|thomas|arthur|ryan|liam|guy|andrew|brian|eric|christopher|steffan|aaron|nick|tom|rory|william|mitchell|conner|connor|sam)\b/i.test(
+      /\b(male|man|boy|madhur|hemant|rishi|prabhat|neel|arjun|kalidas|ravi|david|mark|daniel|alex|fred|george|james|oliver|thomas|arthur|ryan|liam|guy|andrew|brian|eric|christopher|steffan|aaron|nick|tom|rory|william|mitchell|conner|connor|sam|lee|gordon|evan|nathan|malcolm|eddy|reed|grandpa|rocko|ralph|bruce|davis|jason|tony|brandon|jacob|sean)\b/i.test(
         v.name
-      ) || /-(hid|hie|ene|end)-/i.test(v.name);
+      ) || /-(hid|hie|ene|end|gbd|gbb|tpd|iom|iol|tpf)-/i.test(v.name);
 
     const isFemaleName = (v) =>
-      /\b(female|woman|ava|emma|aria|jenny|neerja|sonia|veena|libby|samantha|karen|serena|zoe|allison|victoria|heera|aditi|raveena|kavya|ananya|tessa|moira|fiona|natasha|clara|phoebe|maisie|michelle|ana|claire|susan|siri)\b/i.test(
+      /\b(female|woman|girl|ava|emma|aria|jenny|neerja|sonia|veena|libby|hazel|susan|zira|eva|samantha|karen|serena|zoe|allison|victoria|nicky|heera|aditi|raveena|kavya|ananya|tessa|moira|fiona|natasha|clara|phoebe|maisie|michelle|ana|claire|siri|kate|stephanie|martha|ellen|vicki|agnes|kathy|princess|flo|shelley|grandma|isha|priya|joanna|salli|kimberly|kendra|amy|google us english|google uk english female)\b/i.test(
         v.name
-      ) || /-(ena|enc)-/i.test(v.name);
+      ) || /-(hia|hic|ena|enc|sfg|iob|tpc|gba|gbc)-/i.test(v.name);
 
     const nonMaleEn = cachedVoices.filter((v) => /^en/i.test(v.lang) && !isMaleVoice(v));
-    const femalePool = nonMaleEn.filter((v) => isFemaleName(v) || /google/i.test(v.name));
+    const femalePool = nonMaleEn.filter((v) => isFemaleName(v) || (/google/i.test(v.name) && !/male/i.test(v.name)));
     const pool =
       femalePool.length > 0
         ? femalePool
         : nonMaleEn.length > 0
           ? nonMaleEn
-          : cachedVoices.filter((v) => /^en/i.test(v.lang));
+          : cachedVoices.filter((v) => /^en/i.test(v.lang) && !isMaleVoice(v));
     if (pool.length === 0) return null;
 
     const scoreVoice = (v) => {
@@ -1038,14 +1038,14 @@ document.addEventListener('DOMContentLoaded', () => {
       if (/enhanced/.test(n)) s += 135;
       if (!v.localService) s += 85;
       if (/\b(ava|emma|aria|jenny)\b/.test(n)) s += 130;
-      if (/\b(neerja|sonia|libby|natasha|clara)\b/.test(n)) s += 115;
-      if (/\b(veena|zoe|samantha|allison|serena|karen)\b/.test(n)) s += 95;
+      if (/\b(neerja|sonia|libby|natasha|clara|zira|hazel)\b/.test(n)) s += 115;
+      if (/\b(veena|zoe|samantha|allison|serena|karen|nicky|kate)\b/.test(n)) s += 95;
       if (/google uk english female|google us english|google english/.test(n)) s += 100;
       if (/^en[-_]in$/i.test(v.lang)) s += 35;
-      if (isFemaleName(v)) s += 70;
+      if (isFemaleName(v)) s += 150;
       if (/google/.test(n)) s += 25;
-      if (isMaleVoice(v)) s -= 500;
-      if (/espeak|compact|albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|good news|hysterical|junior|kathy|organ|trinoids|whisper|zarvox/.test(n)) s -= 250;
+      if (isMaleVoice(v)) s -= 900;
+      if (/espeak|compact|albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|good news|hysterical|junior|organ|trinoids|whisper|zarvox/.test(n)) s -= 250;
       return s;
     };
 
@@ -1160,10 +1160,10 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         const utter = new SpeechSynthesisUtterance(chunks[idx]);
-        utter.lang = voice ? voice.lang : 'en-IN';
+        utter.lang = voice ? voice.lang : 'en-US';
         if (voice) utter.voice = voice;
         utter.rate = 1.0;
-        utter.pitch = isNeural ? 1.0 : 1.06;
+        utter.pitch = isNeural ? 1.02 : (voice ? 1.08 : 1.14);
         utter.volume = 0.98;
 
         utter.onstart = () => {
