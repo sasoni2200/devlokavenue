@@ -877,10 +877,11 @@ document.addEventListener('DOMContentLoaded', () => {
       const n = `${v.name} ${v.lang}`.toLowerCase();
       let s = 0;
       if (/\bsonia\b/.test(n)) s += 90;
-      if (/natural|neural|online/.test(n)) s += 50;
-      if (/premium|enhanced/.test(n)) s += 45;
-      if (/google uk english female|google us english/.test(n)) s += 40;
-      if (/aria|jenny|neerja|ava|zoe|allison|samantha|karen|serena|veena|libby/.test(n)) s += 30;
+      if (/natural|neural|online/.test(n)) s += 65;
+      if (/premium|enhanced/.test(n)) s += 55;
+      if (/google uk english female|google us english/.test(n)) s += 50;
+      if (!v.localService) s += 20; // Cloud neural voices sound much smoother than local concatenative voices
+      if (/aria|jenny|neerja|ava|zoe|allison|samantha|karen|serena|veena|libby/.test(n)) s += 25;
       if (/google/.test(n)) s += 15;
       if (/female/.test(n)) s += 10;
       if (/espeak|compact|albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|fred|good news|hysterical|junior|kathy|organ|trinoids|whisper|zarvox/.test(n)) s -= 100;
@@ -915,52 +916,37 @@ document.addEventListener('DOMContentLoaded', () => {
       setMicLocked(true);
 
       const currentToken = ++speechToken;
-      const sentences = clean.match(/[^.!?]+[.!?]*/g) || [clean];
+      // Speak as one smooth utterance (avoid choppy restarts between sentences)
       const voice = pickNaturalVoice();
-      let idx = 0;
+      const utter = new SpeechSynthesisUtterance(clean);
+      if (voice) utter.voice = voice;
+      utter.rate = 0.98;
+      utter.pitch = 1.0; // Natural pitch without formant distortion
+      utter.volume = 0.95;
 
-      const speakNext = () => {
-        if (currentToken !== speechToken || !voiceEnabled || userMuted) return;
-        if (idx >= sentences.length) {
-          setTimeout(() => {
-            if (currentToken === speechToken) {
-              isSpeaking = false;
-              setMicLocked(false);
-              if (voiceSessionActive && !userMuted && panel.classList.contains('open')) {
-                startListening();
-              }
-            }
-          }, 420);
-          return;
+      utter.onstart = () => {
+        isSpeaking = true;
+        setMicLocked(true);
+        if (activeRec) {
+          try { activeRec.abort(); } catch (_) {}
         }
-        const chunk = sentences[idx++].trim();
-        if (!chunk) {
-          speakNext();
-          return;
-        }
-        const utter = new SpeechSynthesisUtterance(chunk);
-        if (voice) utter.voice = voice;
-        utter.rate = 0.95;
-        utter.pitch = 1.08;
-        utter.volume = 0.95;
-        utter.onstart = () => {
-          isSpeaking = true;
-          setMicLocked(true);
-          if (activeRec) {
-            try { activeRec.abort(); } catch (_) {}
-          }
-        };
-        utter.onend = () => {
-          setTimeout(speakNext, 95);
-        };
-        utter.onerror = () => {
-          isSpeaking = false;
-          setMicLocked(false);
-        };
-        window.speechSynthesis.speak(utter);
       };
-
-      speakNext();
+      utter.onend = () => {
+        setTimeout(() => {
+          if (currentToken === speechToken) {
+            isSpeaking = false;
+            setMicLocked(false);
+            if (voiceSessionActive && !userMuted && panel.classList.contains('open')) {
+              startListening();
+            }
+          }
+        }, 420);
+      };
+      utter.onerror = () => {
+        isSpeaking = false;
+        setMicLocked(false);
+      };
+      window.speechSynthesis.speak(utter);
     } catch (_) {
       isSpeaking = false;
       setMicLocked(false);
