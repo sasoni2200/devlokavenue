@@ -1516,7 +1516,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const isPositiveConfirm = (text) => {
       const l = text.toLowerCase().trim();
-      return /\b(yes|yeah|yep|yup|sure|ok|okay|please|connect|definitely|absolutely|go ahead|let'?s do it|interested|sounds good)\b/i.test(l);
+      return /\b(yes|yeah|yep|yup|sure|ok|okay|please|connect|definitely|absolutely|go ahead|let'?s do it|interested|sounds good|of course|why not|ready|haan|ha|ji|bilkul|theek hai|chalo)\b/i.test(l);
     };
 
     const findBestMatch = (text) => {
@@ -1557,11 +1557,13 @@ document.addEventListener('DOMContentLoaded', () => {
       if (positiveReply) {
         const topic = pendingConnectTopic;
         pendingConnectTopic = null;
-        const msg = `Thank you! I'd be happy to connect you right away. Here is your direct link to message our team about ${topic} on WhatsApp, or book a friendly 1:1 call whenever it suits you:`;
+        const waText = `Hi Devlok Avenue! I chatted with Devi.ai and would like to connect with your team about:\n• Topic: ${topic}\n\nPlease share next steps and pricing!`;
+        const waUrl = `https://wa.me/919131685929?text=${encodeURIComponent(waText)}`;
+        const msg = `Awesome! Taking you to WhatsApp now so you can connect with our team about ${topic} right away:`;
         appendMsg(
           msg,
           'bot',
-          `Hi Devlok Avenue! I chatted with Devi.ai and would like to connect with your team about:\n• Topic: ${topic}\n\nPlease share next steps and pricing!`,
+          waText,
           null,
           true
         );
@@ -1572,6 +1574,10 @@ document.addEventListener('DOMContentLoaded', () => {
           { text: 'What is trending in 2026?', q: 'What is trending in the industry right now?' },
           { text: 'Start over', q: '__menu__' },
         ]);
+        const waWin = window.open(waUrl, '_blank', 'noopener,noreferrer');
+        if (!waWin) {
+          window.location.href = waUrl;
+        }
       } else if (match) {
         if (match.askConnect) {
           pendingConnectTopic = match.topicName || 'your project';
