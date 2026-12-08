@@ -274,39 +274,43 @@ document.addEventListener('DOMContentLoaded', () => {
     '.timeline-grid',
     '.case-studies-grid',
   ];
+
+  // Reliable, early-triggering IntersectionObserver (never stays invisible on mobile or fast scroll)
+  const revealObserver = new IntersectionObserver(
+    (entries, obs) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const target = entry.target;
+        const isGroup = target.dataset.revealGroup === '1';
+        const els = isGroup ? Array.from(target.children) : [target];
+        gsap.fromTo(
+          els,
+          { y: 18, opacity: 0.15 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.48,
+            stagger: isGroup ? 0.05 : 0,
+            ease: 'power2.out',
+            clearProps: 'transform,opacity',
+          }
+        );
+        obs.unobserve(target);
+      });
+    },
+    { rootMargin: '180px 0px', threshold: 0 }
+  );
+
   revealGroups.forEach((selector) => {
     const container = document.querySelector(selector);
     if (!container) return;
-    gsap.from(container.children, {
-      y: 30,
-      opacity: 0,
-      scale: 0.98,
-      duration: 0.85,
-      stagger: 0.09,
-      ease: 'expo.out',
-      scrollTrigger: {
-        trigger: container,
-        start: 'top 98%',
-        once: true,
-      },
-    });
+    container.dataset.revealGroup = '1';
+    revealObserver.observe(container);
   });
 
   document.querySelectorAll('.reveal-up').forEach((el) => {
-    gsap.from(el, {
-      y: 20,
-      opacity: 0,
-      duration: 0.7,
-      ease: 'expo.out',
-      scrollTrigger: {
-        trigger: el,
-        start: 'top 98%',
-        once: true,
-      },
-    });
+    revealObserver.observe(el);
   });
-
-  window.addEventListener('load', () => ScrollTrigger.refresh());
 
   // 4b. Animated Continuous Marquee & Floating Elements
   const marqueeTrack = document.querySelector('.marquee-track');
