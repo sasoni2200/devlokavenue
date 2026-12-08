@@ -803,6 +803,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Voice Output (SpeechSynthesis) & Voice Input (SpeechRecognition)
   let voiceEnabled = false;
+  let userMuted = false;
   let isSpeaking = false;
   let lastSpokenText = '';
   let activeRec = null;
@@ -810,8 +811,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const syncVoiceIcon = () => {
     if (!chatVoiceToggle) return;
-    chatVoiceToggle.classList.toggle('active', voiceEnabled);
-    chatVoiceToggle.innerHTML = `<i data-lucide="${voiceEnabled ? 'volume-2' : 'volume-x'}" style="width:15px;height:15px;"></i>`;
+    chatVoiceToggle.classList.toggle('active', voiceEnabled && !userMuted);
+    chatVoiceToggle.title = voiceEnabled && !userMuted ? 'Mute Devi.ai Voice' : 'Unmute Devi.ai Voice';
+    chatVoiceToggle.setAttribute('aria-label', chatVoiceToggle.title);
+    chatVoiceToggle.innerHTML = `<i data-lucide="${voiceEnabled && !userMuted ? 'volume-2' : 'volume-x'}" style="width:15px;height:15px;"></i>`;
     createIcons({ icons: { Volume2, VolumeX } });
   };
   syncVoiceIcon();
@@ -856,9 +859,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (chatVoiceToggle) {
     chatVoiceToggle.addEventListener('click', () => {
-      voiceEnabled = !voiceEnabled;
+      if (voiceEnabled && !userMuted) {
+        voiceEnabled = false;
+        userMuted = true;
+        stopSpeech();
+      } else {
+        voiceEnabled = true;
+        userMuted = false;
+      }
       syncVoiceIcon();
-      if (!voiceEnabled) stopSpeech();
     });
   }
 
@@ -898,6 +907,10 @@ document.addEventListener('DOMContentLoaded', () => {
       resetMicUI();
       chatInput.value = '';
       if (text && !isSpeaking && !isEchoOfBot(text)) {
+        if (!userMuted) {
+          voiceEnabled = true;
+          syncVoiceIcon();
+        }
         handleQuery(text);
       }
     };
