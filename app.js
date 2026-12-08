@@ -979,50 +979,35 @@ document.addEventListener('DOMContentLoaded', () => {
       ) || /-(hid|hie|ene|end)-/i.test(v.name);
 
     const isFemaleName = (v) =>
-      /\b(female|woman|swara|lekha|kalpana|kiyara|neerja|veena|heera|aditi|raveena|kavya|ananya|nandini|isha|priya|sangeeta|vani|sonia|aria|jenny|libby|ava|samantha|karen|serena|zoe|allison|victoria|tessa|moira|fiona)\b/i.test(
+      /\b(female|woman|neerja|veena|sonia|aria|jenny|libby|ava|samantha|karen|serena|zoe|allison|victoria|heera|aditi|raveena|kavya|ananya|tessa|moira|fiona|natasha|clara)\b/i.test(
         v.name
-      ) || /-(hia|hic|ena|enc)-/i.test(v.name);
+      ) || /-(ena|enc)-/i.test(v.name);
 
-    const isHindiVoice = (v) =>
-      /^hi([-_]IN)?$/i.test(v.lang) || /\b(hindi|हिन्दी|swara|lekha|kalpana|kiyara)\b/i.test(`${v.name} ${v.lang}`);
-
-    const isIndianEnglishVoice = (v) =>
-      /^en[-_]IN$/i.test(v.lang) ||
-      /\b(india|indian|neerja|veena|heera|aditi|kavya|ananya|raveena)\b/i.test(`${v.name} ${v.lang}`);
-
-    const nonMaleVoices = cachedVoices.filter((v) => !isMaleVoice(v));
-    const base = nonMaleVoices.length > 0 ? nonMaleVoices : cachedVoices;
-
-    const hindiFemale = base.filter((v) => isHindiVoice(v) && (isFemaleName(v) || /google/i.test(v.name)));
-    const indianEnFemale = base.filter((v) => isIndianEnglishVoice(v));
-    const otherFemale = base.filter((v) => /^en/i.test(v.lang) && isFemaleName(v));
-
+    const nonMaleEn = cachedVoices.filter((v) => /^en/i.test(v.lang) && !isMaleVoice(v));
+    const femalePool = nonMaleEn.filter((v) => isFemaleName(v) || /google/i.test(v.name));
     const pool =
-      hindiFemale.length > 0
-        ? hindiFemale
-        : indianEnFemale.length > 0
-          ? indianEnFemale
-          : otherFemale.length > 0
-            ? otherFemale
-            : base.filter((v) => /^(hi|en)/i.test(v.lang));
+      femalePool.length > 0
+        ? femalePool
+        : nonMaleEn.length > 0
+          ? nonMaleEn
+          : cachedVoices.filter((v) => /^en/i.test(v.lang));
     if (pool.length === 0) return null;
 
     const scoreVoice = (v) => {
       const n = `${v.name} ${v.lang}`.toLowerCase();
       let s = 0;
-      if (isHindiVoice(v)) s += 300;
-      if (isIndianEnglishVoice(v)) s += 180;
-      if (isFemaleName(v)) s += 150;
-      if (/\b(swara|lekha|kalpana|kiyara)\b/.test(n)) s += 100;
-      if (/\bneerja\b/.test(n)) s += 95;
-      if (/\bveena\b/.test(n)) s += 85;
-      if (/\b(heera|aditi|raveena|kavya|ananya)\b/.test(n)) s += 75;
-      if (/natural|neural|online/.test(n)) s += 65;
-      if (/premium|enhanced/.test(n)) s += 55;
-      if (!v.localService) s += 25;
-      if (/google/.test(n)) s += 20;
+      // Prioritize advanced Cloud/Neural/Online/Enhanced English female models for crisp English, acronym & number reading
+      if (/natural|neural|online/.test(n)) s += 160;
+      if (/premium|enhanced/.test(n)) s += 130;
+      if (!v.localService) s += 80;
+      if (/\b(neerja|sonia|aria|jenny)\b/.test(n)) s += 120;
+      if (/\b(veena|ava|samantha|libby|serena|zoe|allison|karen)\b/.test(n)) s += 90;
+      if (/google uk english female|google us english|google english/.test(n)) s += 95;
+      if (/^en[-_]in$/i.test(v.lang)) s += 45;
+      if (isFemaleName(v)) s += 70;
+      if (/google/.test(n)) s += 25;
       if (isMaleVoice(v)) s -= 500;
-      if (/espeak|compact|albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|good news|hysterical|junior|kathy|organ|trinoids|whisper|zarvox/.test(n)) s -= 200;
+      if (/espeak|compact|albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|good news|hysterical|junior|kathy|organ|trinoids|whisper|zarvox/.test(n)) s -= 250;
       return s;
     };
 
@@ -1039,6 +1024,37 @@ document.addEventListener('DOMContentLoaded', () => {
     setMicLocked(false);
   };
 
+  const formatForSpeech = (text) => {
+    return text
+      .replace(/Devi\.ai/gi, 'Devi A I')
+      .replace(/\bllms\.txt\b/gi, 'L L M S dot text')
+      .replace(/\b1\s*:\s*1\b/g, 'one-on-one')
+      .replace(/\b24\/7\b/g, 'twenty-four seven')
+      .replace(/\+?91[\s-]?91316[\s-]?85929\b/g, 'plus 9 1, 9 1 3 1 6, 8 5 9 2 9')
+      .replace(/\b(\d+)\s*[–-]\s*(\d+)\b/g, '$1 to $2')
+      .replace(/\b(\d+)\+/g, '$1 plus')
+      .replace(/\b2017\b/g, 'twenty seventeen')
+      .replace(/\b2026\b/g, 'twenty twenty-six')
+      .replace(/\bSaaS\b/g, 'Sass')
+      .replace(/\bB2B\b/g, 'B to B')
+      .replace(/\bUI\/UX\b/gi, 'U I and U X')
+      .replace(/\bSEO\/GEO\b/gi, 'S E O and G E O')
+      .replace(/\bAPI\/CRM\b/gi, 'A P I and C R M')
+      .replace(/\bSEO\b/g, 'S E O')
+      .replace(/\bGEO\b/g, 'G E O')
+      .replace(/\bCRM\b/g, 'C R M')
+      .replace(/\bAPI\b/g, 'A P I')
+      .replace(/\bRAG\b/g, 'rag')
+      .replace(/\bRBAC\b/g, 'role-based access control')
+      .replace(/\bMVP\b/g, 'M V P')
+      .replace(/\bn8n\b/gi, 'n 8 n')
+      .replace(/([a-zA-Z])\/([a-zA-Z])/g, '$1 or $2')
+      .replace(/&/g, ' and ')
+      .replace(/[\n•→]+/g, '. ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  };
+
   const speakText = (text) => {
     if (!voiceEnabled || userMuted || !('speechSynthesis' in window)) return;
     try {
@@ -1049,11 +1065,7 @@ document.addEventListener('DOMContentLoaded', () => {
         activeRec = null;
       }
       window.speechSynthesis.cancel();
-      const clean = text
-        .replace(/\b1\s*:\s*1\b/g, 'one-on-one')
-        .replace(/[\n•→]+/g, '. ')
-        .replace(/\s+/g, ' ')
-        .trim();
+      const clean = formatForSpeech(text);
       if (!clean) return;
 
       lastSpokenText = clean.toLowerCase();
@@ -1064,11 +1076,11 @@ document.addEventListener('DOMContentLoaded', () => {
       // Speak as one smooth utterance (avoid choppy restarts between sentences)
       const voice = pickNaturalVoice();
       const utter = new SpeechSynthesisUtterance(clean);
-      utter.lang = voice ? voice.lang : 'hi-IN';
+      utter.lang = voice ? voice.lang : 'en-IN';
       if (voice) utter.voice = voice;
-      // Warm, upbeat, enthusiastic & positive female delivery
-      utter.rate = 1.03;
-      utter.pitch = 1.12;
+      // Warm, clear, enthusiastic & natural female English delivery
+      utter.rate = 1.0;
+      utter.pitch = 1.06;
       utter.volume = 0.98;
 
       utter.onstart = () => {
