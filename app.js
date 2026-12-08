@@ -41,6 +41,49 @@ import {
 gsap.registerPlugin(ScrollTrigger);
 
 document.addEventListener('DOMContentLoaded', () => {
+  // -1. Techie AI Loading Screen (First-Time Visitors Only)
+  try {
+    if (!localStorage.getItem('devlok_visited')) {
+      const loader = document.createElement('div');
+      loader.className = 'ai-loader';
+      loader.innerHTML = `
+        <div class="ai-loader-card">
+          <div class="ai-loader-core">
+            <div class="ai-ring-outer"></div>
+            <div class="ai-ring-inner"></div>
+            <img src="/assets/devlok-logo.png" alt="Devlok Avenue" class="ai-loader-logo" />
+          </div>
+          <div class="ai-loader-status" id="aiLoaderStatus">INITIALIZING DEVLOK.CORE</div>
+          <div class="ai-loader-bar-wrap">
+            <div class="ai-loader-bar" id="aiLoaderBar"></div>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(loader);
+      localStorage.setItem('devlok_visited', '1');
+
+      const statusEl = loader.querySelector('#aiLoaderStatus');
+      const barEl = loader.querySelector('#aiLoaderBar');
+
+      setTimeout(() => {
+        if (statusEl) statusEl.textContent = 'SYNCING AI & DESIGN SYSTEMS';
+      }, 450);
+      setTimeout(() => {
+        if (statusEl) statusEl.textContent = 'READY · SINCE 2017';
+      }, 950);
+
+      gsap.to(barEl, { width: '100%', duration: 1.25, ease: 'power2.inOut' });
+      gsap.to(loader, {
+        opacity: 0,
+        scale: 1.03,
+        duration: 0.45,
+        delay: 1.3,
+        ease: 'expo.out',
+        onComplete: () => loader.remove(),
+      });
+    }
+  } catch (_) {}
+
   // 0. Apple-Smooth Lenis Smooth Scroll synced with GSAP ScrollTrigger
   const lenis = new Lenis({
     duration: 1.15,
