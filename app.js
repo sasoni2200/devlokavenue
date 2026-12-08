@@ -974,12 +974,12 @@ document.addEventListener('DOMContentLoaded', () => {
   const pickNaturalVoice = () => {
     loadVoices();
     const isMaleVoice = (v) =>
-      /\b(male|man|boy|madhur|hemant|rishi|prabhat|neel|arjun|kalidas|david|mark|daniel|alex|fred|george|james|oliver|thomas|arthur|ryan|liam|guy|andrew|brian|eric|christopher|steffan|aaron|nick|tom|rory)\b/i.test(
+      /\b(male|man|boy|madhur|hemant|rishi|prabhat|neel|arjun|kalidas|david|mark|daniel|alex|fred|george|james|oliver|thomas|arthur|ryan|liam|guy|andrew|brian|eric|christopher|steffan|aaron|nick|tom|rory|william|mitchell|conner|connor|sam)\b/i.test(
         v.name
       ) || /-(hid|hie|ene|end)-/i.test(v.name);
 
     const isFemaleName = (v) =>
-      /\b(female|woman|neerja|veena|sonia|aria|jenny|libby|ava|samantha|karen|serena|zoe|allison|victoria|heera|aditi|raveena|kavya|ananya|tessa|moira|fiona|natasha|clara)\b/i.test(
+      /\b(female|woman|ava|emma|aria|jenny|neerja|sonia|veena|libby|samantha|karen|serena|zoe|allison|victoria|heera|aditi|raveena|kavya|ananya|tessa|moira|fiona|natasha|clara|phoebe|maisie|michelle|ana|claire|susan|siri)\b/i.test(
         v.name
       ) || /-(ena|enc)-/i.test(v.name);
 
@@ -996,14 +996,17 @@ document.addEventListener('DOMContentLoaded', () => {
     const scoreVoice = (v) => {
       const n = `${v.name} ${v.lang}`.toLowerCase();
       let s = 0;
-      // Prioritize advanced Cloud/Neural/Online/Enhanced English female models for crisp English, acronym & number reading
-      if (/natural|neural|online/.test(n)) s += 160;
-      if (/premium|enhanced/.test(n)) s += 130;
-      if (!v.localService) s += 80;
-      if (/\b(neerja|sonia|aria|jenny)\b/.test(n)) s += 120;
-      if (/\b(veena|ava|samantha|libby|serena|zoe|allison|karen)\b/.test(n)) s += 90;
-      if (/google uk english female|google us english|google english/.test(n)) s += 95;
-      if (/^en[-_]in$/i.test(v.lang)) s += 45;
+      // Flagship studio-grade Neural / Multilingual / Premium female models
+      if (/multilingual/.test(n) && /natural|neural|online/.test(n)) s += 240;
+      if (/natural|neural|online|wavenet|studio/.test(n)) s += 180;
+      if (/premium|siri/.test(n)) s += 160;
+      if (/enhanced/.test(n)) s += 135;
+      if (!v.localService) s += 85;
+      if (/\b(ava|emma|aria|jenny)\b/.test(n)) s += 130;
+      if (/\b(neerja|sonia|libby|natasha|clara)\b/.test(n)) s += 115;
+      if (/\b(veena|zoe|samantha|allison|serena|karen)\b/.test(n)) s += 95;
+      if (/google uk english female|google us english|google english/.test(n)) s += 100;
+      if (/^en[-_]in$/i.test(v.lang)) s += 35;
       if (isFemaleName(v)) s += 70;
       if (/google/.test(n)) s += 25;
       if (isMaleVoice(v)) s -= 500;
@@ -1078,9 +1081,10 @@ document.addEventListener('DOMContentLoaded', () => {
       const utter = new SpeechSynthesisUtterance(clean);
       utter.lang = voice ? voice.lang : 'en-IN';
       if (voice) utter.voice = voice;
-      // Warm, clear, enthusiastic & natural female English delivery
+      const isNeural = voice && /natural|neural|online|premium|enhanced|multilingual|siri/i.test(voice.name);
+      // Preserve studio prosody on neural models; add gentle warmth on standard voices
       utter.rate = 1.0;
-      utter.pitch = 1.06;
+      utter.pitch = isNeural ? 1.0 : 1.06;
       utter.volume = 0.98;
 
       utter.onstart = () => {
