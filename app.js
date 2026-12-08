@@ -1415,7 +1415,7 @@ document.addEventListener('DOMContentLoaded', () => {
         link.href = `https://wa.me/919131685929?text=${encodeURIComponent(waQuery)}`;
         link.target = '_blank';
         link.rel = 'noopener noreferrer';
-        link.textContent = 'Get Quote on WhatsApp →';
+        link.textContent = 'Book a free 1:1 call';
         actionsWrap.appendChild(link);
       }
       div.appendChild(actionsWrap);
