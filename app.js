@@ -854,7 +854,42 @@ document.addEventListener('DOMContentLoaded', () => {
   };
   syncVoiceIcon();
 
+  // Free Natural/Neural Voice Selection (Chrome/Edge Online Natural, macOS Enhanced/Premium, Google Voices)
+  let cachedVoices = [];
+  const loadVoices = () => {
+    if ('speechSynthesis' in window) {
+      cachedVoices = window.speechSynthesis.getVoices() || [];
+    }
+  };
+  loadVoices();
+  if ('speechSynthesis' in window && 'onvoiceschanged' in window.speechSynthesis) {
+    window.speechSynthesis.onvoiceschanged = loadVoices;
+  }
+
+  const pickNaturalVoice = () => {
+    if (cachedVoices.length === 0) loadVoices();
+    const enVoices = cachedVoices.filter((v) => /^en/i.test(v.lang));
+    if (enVoices.length === 0) return null;
+
+    const scoreVoice = (v) => {
+      const n = `${v.name} ${v.lang}`.toLowerCase();
+      let s = 0;
+      if (/natural|neural|online/.test(n)) s += 50;
+      if (/premium|enhanced/.test(n)) s += 45;
+      if (/google uk english female|google us english/.test(n)) s += 40;
+      if (/aria|jenny|sonia|neerja|ava|zoe|allison|samantha|karen|serena|veena|libby/.test(n)) s += 30;
+      if (/google/.test(n)) s += 15;
+      if (/female/.test(n)) s += 10;
+      if (/espeak|compact|albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|fred|good news|hysterical|junior|kathy|organ|trinoids|whisper|zarvox/.test(n)) s -= 100;
+      return s;
+    };
+
+    return [...enVoices].sort((a, b) => scoreVoice(b) - scoreVoice(a))[0];
+  };
+
+  let speechToken = 0;
   const stopSpeech = () => {
+    speechToken++;
     if ('speechSynthesis' in window) {
       window.speechSynthesis.cancel();
     }
@@ -871,34 +906,55 @@ document.addEventListener('DOMContentLoaded', () => {
       window.speechSynthesis.cancel();
       const clean = text.replace(/[\n•→]+/g, '. ').replace(/\s+/g, ' ').trim();
       if (!clean) return;
+
       lastSpokenText = clean.toLowerCase();
       isSpeaking = true;
       setMicLocked(true);
 
-      const utter = new SpeechSynthesisUtterance(clean);
-      utter.rate = 1.0;
-      utter.pitch = 1.02;
-      const voices = window.speechSynthesis.getVoices();
-      const preferred = voices.find((v) => /en/i.test(v.lang) && /female|samantha|karen|google/i.test(v.name));
-      if (preferred) utter.voice = preferred;
-      utter.onstart = () => {
-        isSpeaking = true;
-        setMicLocked(true);
-        if (activeRec) {
-          try { activeRec.abort(); } catch (_) {}
+      const currentToken = ++speechToken;
+      const sentences = clean.match(/[^.!?]+[.!?]*/g) || [clean];
+      const voice = pickNaturalVoice();
+      let idx = 0;
+
+      const speakNext = () => {
+        if (currentToken !== speechToken || !voiceEnabled || userMuted) return;
+        if (idx >= sentences.length) {
+          setTimeout(() => {
+            if (currentToken === speechToken) {
+              isSpeaking = false;
+              setMicLocked(false);
+            }
+          }, 350);
+          return;
         }
-      };
-      utter.onend = () => {
-        setTimeout(() => {
+        const chunk = sentences[idx++].trim();
+        if (!chunk) {
+          speakNext();
+          return;
+        }
+        const utter = new SpeechSynthesisUtterance(chunk);
+        if (voice) utter.voice = voice;
+        utter.rate = 0.96;
+        utter.pitch = 1.04;
+        utter.volume = 0.95;
+        utter.onstart = () => {
+          isSpeaking = true;
+          setMicLocked(true);
+          if (activeRec) {
+            try { activeRec.abort(); } catch (_) {}
+          }
+        };
+        utter.onend = () => {
+          setTimeout(speakNext, 110);
+        };
+        utter.onerror = () => {
           isSpeaking = false;
           setMicLocked(false);
-        }, 350);
+        };
+        window.speechSynthesis.speak(utter);
       };
-      utter.onerror = () => {
-        isSpeaking = false;
-        setMicLocked(false);
-      };
-      window.speechSynthesis.speak(utter);
+
+      speakNext();
     } catch (_) {
       isSpeaking = false;
       setMicLocked(false);
@@ -1212,7 +1268,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (positiveReply) {
         const topic = pendingConnectTopic;
         pendingConnectTopic = null;
-        const msg = `Awesome! Here's your direct link to connect with our team about ${topic} on WhatsApp or book a quick 1:1 call:`;
+        const msg = `Thank you! I'd be happy to connect you right away. Here is your direct link to message our team about ${topic} on WhatsApp, or book a friendly 1:1 call whenever it suits you:`;
         appendMsg(
           msg,
           'bot',
@@ -1240,7 +1296,7 @@ document.addEventListener('DOMContentLoaded', () => {
         renderChips(match.chips || defaultChips);
       } else {
         pendingConnectTopic = query;
-        const fallbackMsg = `We can definitely look into "${query}" for you! You can browse our Services page to see how we work, or would you like to connect with our team directly about this?`;
+        const fallbackMsg = `Thank you for asking about "${query}"! I'd be glad to have our team help you with this personally. Would you like to browse our Services page first, or may I connect you with our team directly?`;
         appendMsg(
           fallbackMsg,
           'bot',
