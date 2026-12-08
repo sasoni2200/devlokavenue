@@ -557,7 +557,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // --- STAGE 2 -> STAGE 3: VALUE + DIRECT CONVERSION (NO LOOPS) ---
     {
-      keywords: ['topic_brand_logo', 'brand identity', 'logo', 'graphic'],
+      keywords: ['topic_brand_logo', 'brand identity', 'logo', 'graphic', 'branding', 'poster', 'banner', 'flyer', 'packaging', 'deck', 'pitch', 'design', 'creative', 'illustrator', 'photoshop', 'figma'],
       answer:
         "We craft custom logo systems, color palettes, brand guidelines, pitch decks, and social creatives built for instant recall. Ready to lock in your brand look?",
       callBtn: true,
@@ -569,7 +569,7 @@ document.addEventListener('DOMContentLoaded', () => {
       ],
     },
     {
-      keywords: ['topic_first_website', 'first business website', 'website', 'web'],
+      keywords: ['topic_first_website', 'first business website', 'website', 'web', 'site', 'landing', 'page', 'domain', 'hosting', 'html', 'frontend', 'portfolio', 'corporate'],
       answer:
         "We build Apple-smooth, mobile-first websites with GSAP animations, Technical SEO, and direct WhatsApp/Call lead funnels so visitors convert from day one.",
       callBtn: true,
@@ -581,7 +581,7 @@ document.addEventListener('DOMContentLoaded', () => {
       ],
     },
     {
-      keywords: ['topic_starter_pack', 'starter pack', 'provide', 'need to start', 'how fast', 'timeline', 'launch'],
+      keywords: ['topic_starter_pack', 'starter pack', 'provide', 'need to start', 'how fast', 'timeline', 'launch', 'days', 'weeks', 'time', 'long', 'start', 'begin', 'process', 'steps'],
       answer:
         "All you need is your business name and what you sell! We handle domain, logo, website, and WhatsApp order links — most starter launches go live in 5–7 days.",
       callBtn: true,
@@ -593,9 +593,9 @@ document.addEventListener('DOMContentLoaded', () => {
       ],
     },
     {
-      keywords: ['topic_saas_b2b', 'b2b', 'saas', 'case', 'study', 'studies', 'portal', 'enterprise', 'fintech', 'dashboard'],
+      keywords: ['topic_saas_b2b', 'b2b', 'saas', 'case', 'study', 'studies', 'portal', 'enterprise', 'fintech', 'dashboard', 'software', 'platform', 'app', 'store', 'ecommerce', 'shop', 'shopify', 'wholesale', 'inventory', 'billing'],
       answer:
-        "We engineer multi-tenant SaaS MVPs, FinTech underwriting portals (42% faster turnaround), and B2B ordering suites (+68% self-serve orders) with RBAC & Stripe/Razorpay billing.",
+        "We engineer multi-tenant SaaS MVPs, FinTech underwriting portals (42% faster turnaround), and B2B/e-commerce ordering suites (+68% self-serve orders) with RBAC & Stripe/Razorpay billing.",
       callBtn: true,
       waDirect:
         "Hi Devlok Avenue! I chatted with Devi.ai about:\n• Solution: Custom SaaS Product / B2B Portal\n• Interest: Multi-tenant UI/UX, RBAC, billing & analytics\n\nCan we schedule a 1:1 call or live demo?",
@@ -605,7 +605,7 @@ document.addEventListener('DOMContentLoaded', () => {
       ],
     },
     {
-      keywords: ['topic_custom_ai', 'ai', 'bot', 'agent', 'rag', 'copilot'],
+      keywords: ['topic_custom_ai', 'ai', 'bot', 'chatbot', 'agent', 'rag', 'copilot', 'llm', 'gpt', 'automate', 'automation', 'assistant', 'voice', 'smart'],
       answer:
         "We build domain-scoped RAG AI chatbots (like me!), AI lead qualifiers, and multi-agent workflows trained strictly on your business data with WhatsApp handoff.",
       callBtn: true,
@@ -617,7 +617,7 @@ document.addEventListener('DOMContentLoaded', () => {
       ],
     },
     {
-      keywords: ['topic_integrations', 'integration', 'integrations', 'api', 'webhook', 'crm', 'n8n', 'zapier', 'razorpay', 'stripe'],
+      keywords: ['topic_integrations', 'integration', 'integrations', 'api', 'webhook', 'crm', 'n8n', 'zapier', 'make', 'razorpay', 'stripe', 'payment', 'connect', 'sync', 'hubspot', 'zoho'],
       answer:
         "We eliminate manual data entry by connecting WhatsApp Business API, Razorpay/Stripe, HubSpot/Zoho CRM, and n8n/Make/Zapier pipelines seamlessly.",
       callBtn: true,
@@ -629,7 +629,7 @@ document.addEventListener('DOMContentLoaded', () => {
       ],
     },
     {
-      keywords: ['topic_seo_redesign', 'seo', 'geo', 'llms', 'video', 'social', 'marketing'],
+      keywords: ['topic_seo_redesign', 'seo', 'geo', 'llms', 'video', 'reels', 'youtube', 'instagram', 'social', 'marketing', 'google', 'rank', 'traffic', 'leads', 'customers', 'growth', 'ads', 'promote'],
       answer:
         "We upgrade UI/UX for higher conversions, optimize Technical SEO + Schema + GEO (llms.txt) for Google & AI search, and craft high-retention Reels & ad creatives.",
       callBtn: true,
@@ -643,9 +643,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // --- STAGE 3: DIRECT CONVERSION & INFO ---
     {
-      keywords: ['action_book_call', '1:1', 'call', 'demo', 'book', 'schedule', 'contact', 'email', 'mail', 'phone', 'whatsapp', 'number', 'order', 'hire', 'quote', 'price', 'pricing'],
+      keywords: ['action_book_call', '1:1', 'call', 'demo', 'book', 'schedule', 'contact', 'email', 'mail', 'phone', 'whatsapp', 'number', 'order', 'hire', 'quote', 'price', 'pricing', 'cost', 'how much', 'budget', 'fee', 'charges', 'package', 'packages'],
       answer:
-        "Let's get you started! Tap below to call us directly for a free 15-minute 1:1 strategy session (+919131685929) or send your brief on WhatsApp for a same-day quote.",
+        "Let's get you started! We tailor pricing to your exact scope so you only pay for what you need. Tap below to book a free 15-minute 1:1 call (+919131685929) or get a same-day quote on WhatsApp.",
       callBtn: true,
       waDirect:
         "Hi Devlok Avenue! I'd like to book a free 15-minute 1:1 discovery call via Devi.ai.\n• Preferred topic: Project roadmap, timeline & pricing\n\nWhat time slots work today or tomorrow?",
@@ -1093,10 +1093,34 @@ document.addEventListener('DOMContentLoaded', () => {
     appendMsg(displayLabel || query, 'user');
     const thinkingEl = appendThinking();
 
-    const lower = query.toLowerCase();
-    const match = knowledgeBase.find((entry) =>
-      entry.keywords.some((kw) => lower.includes(kw))
-    );
+    const findBestMatch = (text) => {
+      const lower = text.toLowerCase();
+      const tokens = lower.replace(/[^a-z0-9\s:]/g, ' ').split(/\s+/).filter((w) => w.length >= 2);
+      let best = null;
+      let bestScore = 0;
+
+      knowledgeBase.forEach((entry) => {
+        let score = 0;
+        entry.keywords.forEach((kw) => {
+          if (lower.includes(kw)) {
+            score += kw.includes(' ') ? 5 : 3;
+          } else if (kw.length >= 4) {
+            const stem = kw.slice(0, 4);
+            if (tokens.some((t) => t.startsWith(stem) || (t.length >= 4 && kw.startsWith(t.slice(0, 4))))) {
+              score += 2;
+            }
+          }
+        });
+        if (score > bestScore) {
+          bestScore = score;
+          best = entry;
+        }
+      });
+
+      return bestScore >= 2 ? best : null;
+    };
+
+    const match = findBestMatch(query);
 
     setTimeout(() => {
       thinkingEl.remove();
