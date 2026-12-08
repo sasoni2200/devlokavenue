@@ -39,6 +39,9 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  Mic,
+  Volume2,
+  VolumeX,
 } from 'lucide';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -159,6 +162,9 @@ document.addEventListener('DOMContentLoaded', () => {
       ChevronDown,
       ChevronLeft,
       ChevronRight,
+      Mic,
+      Volume2,
+      VolumeX,
     },
   });
 
@@ -700,9 +706,14 @@ document.addEventListener('DOMContentLoaded', () => {
           <span class="chatbot-sub">● Online · Devlok Avenue Strategist</span>
         </div>
       </div>
-      <button class="chatbot-close" id="chatClose" aria-label="Close Chat">
-        <i data-lucide="x" style="width:16px;height:16px;"></i>
-      </button>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <button class="chatbot-voice-btn" id="chatVoiceToggle" type="button" aria-label="Toggle Devi.ai Voice" title="Toggle Voice Replies">
+          <i data-lucide="volume-2" style="width:15px;height:15px;"></i>
+        </button>
+        <button class="chatbot-close" id="chatClose" aria-label="Close Chat">
+          <i data-lucide="x" style="width:16px;height:16px;"></i>
+        </button>
+      </div>
     </div>
     <div class="chatbot-messages" id="chatMessages"></div>
     <div class="chatbot-chips-wrap">
@@ -716,6 +727,9 @@ document.addEventListener('DOMContentLoaded', () => {
     </div>
     <form class="chatbot-input-row" id="chatForm">
       <input type="text" class="chatbot-input" id="chatInput" placeholder="Ask Devi.ai anything..." autocomplete="off" />
+      <button type="button" class="chatbot-mic" id="chatMic" aria-label="Speak to Devi.ai" title="Voice Input">
+        <i data-lucide="mic" style="width:16px;height:16px;"></i>
+      </button>
       <button type="submit" class="chatbot-send" aria-label="Send">
         <i data-lucide="send" style="width:16px;height:16px;"></i>
       </button>
@@ -725,7 +739,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.body.appendChild(fab);
   document.body.appendChild(panel);
   createIcons({
-    icons: { Bot, X, Send, ChevronLeft, ChevronRight },
+    icons: { Bot, X, Send, ChevronLeft, ChevronRight, Mic, Volume2, VolumeX },
   });
 
   const chipsPrev = panel.querySelector('#chipsPrev');
@@ -784,6 +798,79 @@ document.addEventListener('DOMContentLoaded', () => {
   const chatInput = panel.querySelector('#chatInput');
   const chatForm = panel.querySelector('#chatForm');
   const chatClose = panel.querySelector('#chatClose');
+  const chatMic = panel.querySelector('#chatMic');
+  const chatVoiceToggle = panel.querySelector('#chatVoiceToggle');
+
+  // Voice Output (SpeechSynthesis) & Voice Input (SpeechRecognition)
+  let voiceEnabled = false;
+  const speakText = (text) => {
+    if (!voiceEnabled || !('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text.replace(/[\n•→]/g, ' '));
+    utter.rate = 1.02;
+    utter.pitch = 1.04;
+    const voices = window.speechSynthesis.getVoices();
+    const preferred = voices.find((v) => /en/i.test(v.lang) && /female|samantha|karen|google/i.test(v.name));
+    if (preferred) utter.voice = preferred;
+    window.speechSynthesis.speak(utter);
+  };
+
+  if (chatVoiceToggle) {
+    chatVoiceToggle.addEventListener('click', () => {
+      voiceEnabled = !voiceEnabled;
+      chatVoiceToggle.classList.toggle('active', voiceEnabled);
+      chatVoiceToggle.innerHTML = `<i data-lucide="${voiceEnabled ? 'volume-2' : 'volume-x'}" style="width:15px;height:15px;"></i>`;
+      createIcons({ icons: { Volume2, VolumeX } });
+      if (!voiceEnabled && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    });
+  }
+
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (chatMic && SpeechRec) {
+    const rec = new SpeechRec();
+    rec.lang = 'en-IN';
+    rec.interimResults = false;
+    rec.maxAlternatives = 1;
+    let listening = false;
+
+    rec.onstart = () => {
+      listening = true;
+      chatMic.classList.add('is-listening');
+      chatInput.placeholder = 'Listening...';
+    };
+    rec.onend = () => {
+      listening = false;
+      chatMic.classList.remove('is-listening');
+      chatInput.placeholder = 'Ask Devi.ai anything...';
+    };
+    rec.onerror = () => {
+      listening = false;
+      chatMic.classList.remove('is-listening');
+      chatInput.placeholder = 'Ask Devi.ai anything...';
+    };
+    rec.onresult = (e) => {
+      const transcript = e.results[0]?.[0]?.transcript;
+      if (transcript) {
+        voiceEnabled = true;
+        if (chatVoiceToggle) chatVoiceToggle.classList.add('active');
+        handleQuery(transcript);
+      }
+    };
+
+    chatMic.addEventListener('click', () => {
+      if (listening) {
+        rec.stop();
+      } else {
+        try {
+          rec.start();
+        } catch (_) {}
+      }
+    });
+  } else if (chatMic) {
+    chatMic.style.display = 'none';
+  }
 
   const renderChips = (chips) => {
     chatChips.innerHTML = '';
@@ -808,6 +895,8 @@ document.addEventListener('DOMContentLoaded', () => {
       if (window.matchMedia('(pointer: fine)').matches) {
         chatInput.focus();
       }
+    } else if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
     }
   };
 
@@ -918,15 +1007,18 @@ document.addEventListener('DOMContentLoaded', () => {
           match.inlineOpts || null,
           Boolean(match.callBtn)
         );
+        speakText(match.answer);
         renderChips(match.chips || defaultChips);
       } else {
+        const fallbackMsg = `Ooh, great question about "${query}"! I'm trained on Devlok Avenue's core services, so I'll hand this straight to my human team for the exact answer. Tap below to send "${query}" directly to our WhatsApp:`;
         appendMsg(
-          `Ooh, great question about "${query}"! I'm trained on Devlok Avenue's core services, so I'll hand this straight to my human team for the exact answer. Tap below to send "${query}" directly to our WhatsApp:`,
+          fallbackMsg,
           'bot',
           `Hi Devlok Avenue! I asked Devi.ai a specific question on your website:\n• Question: "${query}"\n\nCould your team help me with this?`,
           null,
           true
         );
+        speakText(fallbackMsg);
         renderChips([
           { label: '← Start Over', q: '__menu__' },
         ]);
