@@ -539,7 +539,8 @@ document.addEventListener('DOMContentLoaded', () => {
       answer:
         "We craft custom logo systems, color palettes, brand guidelines, pitch decks, and social creatives built for instant recall. Ready to lock in your brand look?",
       callBtn: true,
-      waDirect: 'Hi Devlok Avenue! Devi.ai recommended Brand Identity & Logo Design — I would like a custom quote.',
+      waDirect:
+        "Hi Devlok Avenue! I chatted with Devi.ai and I'm interested in:\n• Service: Brand Identity & Logo Design\n• Looking for: Logo system, brand colors & marketing kit\n\nCould you share pricing, samples, and turnaround time?",
       chips: [
         { label: 'What happens on the 1:1 call?', q: 'action_call_info' },
         { label: '← Change Topic', q: '__menu__' },
@@ -550,7 +551,8 @@ document.addEventListener('DOMContentLoaded', () => {
       answer:
         "We build Apple-smooth, mobile-first websites with GSAP animations, Technical SEO, and direct WhatsApp/Call lead funnels so visitors convert from day one.",
       callBtn: true,
-      waDirect: 'Hi Devlok Avenue! I want to launch a high-converting website and get a custom quote.',
+      waDirect:
+        "Hi Devlok Avenue! I chatted with Devi.ai and I'm interested in:\n• Service: High-Converting Business Website\n• Goal: Launch a modern mobile-first site with WhatsApp/Call leads\n\nPlease share packages and next steps!",
       chips: [
         { label: 'What happens on the 1:1 call?', q: 'action_call_info' },
         { label: '← Change Topic', q: '__menu__' },
@@ -561,7 +563,8 @@ document.addEventListener('DOMContentLoaded', () => {
       answer:
         "All you need is your business name and what you sell! We handle domain, logo, website, and WhatsApp order links — most starter launches go live in 5–7 days.",
       callBtn: true,
-      waDirect: 'Hi Devlok Avenue! I want the Complete Digital Starter Pack (Domain + Logo + Website + WhatsApp).',
+      waDirect:
+        "Hi Devlok Avenue! I'm starting from scratch and Devi.ai recommended:\n• Package: Complete Digital Starter Pack (Domain + Logo + Website + WhatsApp)\n\nI'd love a simple roadmap, pricing, and how we can launch this week.",
       chips: [
         { label: 'What happens on the 1:1 call?', q: 'action_call_info' },
         { label: '← Change Topic', q: '__menu__' },
@@ -572,7 +575,8 @@ document.addEventListener('DOMContentLoaded', () => {
       answer:
         "We engineer multi-tenant SaaS MVPs, FinTech underwriting portals (42% faster turnaround), and B2B ordering suites (+68% self-serve orders) with RBAC & Stripe/Razorpay billing.",
       callBtn: true,
-      waDirect: 'Hi Devlok Avenue! I want to discuss a SaaS product or B2B portal and request a demo/quote.',
+      waDirect:
+        "Hi Devlok Avenue! I chatted with Devi.ai about:\n• Solution: Custom SaaS Product / B2B Portal\n• Interest: Multi-tenant UI/UX, RBAC, billing & analytics\n\nCan we schedule a 1:1 call or live demo?",
       chips: [
         { label: 'What happens on the 1:1 call?', q: 'action_call_info' },
         { label: '← Change Topic', q: '__menu__' },
@@ -583,7 +587,8 @@ document.addEventListener('DOMContentLoaded', () => {
       answer:
         "We build domain-scoped RAG AI chatbots (like me!), AI lead qualifiers, and multi-agent workflows trained strictly on your business data with WhatsApp handoff.",
       callBtn: true,
-      waDirect: 'Hi Devlok Avenue! I want to build a Custom AI Chatbot or AI Automation for my business.',
+      waDirect:
+        "Hi Devlok Avenue! I chatted with Devi.ai about:\n• Solution: Custom AI Chatbot / Workflow Automation\n• Goal: Automate customer replies & lead qualification on my site/WhatsApp\n\nPlease share how we can set this up!",
       chips: [
         { label: 'What happens on the 1:1 call?', q: 'action_call_info' },
         { label: '← Change Topic', q: '__menu__' },
@@ -594,7 +599,8 @@ document.addEventListener('DOMContentLoaded', () => {
       answer:
         "We eliminate manual data entry by connecting WhatsApp Business API, Razorpay/Stripe, HubSpot/Zoho CRM, and n8n/Make/Zapier pipelines seamlessly.",
       callBtn: true,
-      waDirect: 'Hi Devlok Avenue! I need API, CRM, Payment, or WhatsApp Automation integrations.',
+      waDirect:
+        "Hi Devlok Avenue! I chatted with Devi.ai about:\n• Service: API, Webhook, Payment & CRM Integrations\n• Goal: Connect WhatsApp, Razorpay/Stripe, or CRM workflows\n\nLet's discuss my current stack and timeline.",
       chips: [
         { label: 'What happens on the 1:1 call?', q: 'action_call_info' },
         { label: '← Change Topic', q: '__menu__' },
@@ -605,7 +611,8 @@ document.addEventListener('DOMContentLoaded', () => {
       answer:
         "We upgrade UI/UX for higher conversions, optimize Technical SEO + Schema + GEO (llms.txt) for Google & AI search, and craft high-retention Reels & ad creatives.",
       callBtn: true,
-      waDirect: 'Hi Devlok Avenue! I want to upgrade my UI/UX, SEO/GEO, or social growth.',
+      waDirect:
+        "Hi Devlok Avenue! I chatted with Devi.ai about:\n• Service: Website Redesign, Technical SEO & GEO (llms.txt)\n• Goal: Upgrade UI/UX conversions and Google + AI search visibility\n\nCould you share an audit or quote?",
       chips: [
         { label: 'What happens on the 1:1 call?', q: 'action_call_info' },
         { label: '← Change Topic', q: '__menu__' },
@@ -618,7 +625,8 @@ document.addEventListener('DOMContentLoaded', () => {
       answer:
         "Let's get you started! Tap below to call us directly for a free 15-minute 1:1 strategy session (+919131685929) or send your brief on WhatsApp for a same-day quote.",
       callBtn: true,
-      waDirect: 'Hi Devlok Avenue! I would like to book a free 15-minute 1:1 discovery call.',
+      waDirect:
+        "Hi Devlok Avenue! I'd like to book a free 15-minute 1:1 discovery call via Devi.ai.\n• Preferred topic: Project roadmap, timeline & pricing\n\nWhat time slots work today or tomorrow?",
       chips: [
         { label: 'What happens on the call?', q: 'action_call_info' },
         { label: '← Start Over', q: '__menu__' },
@@ -629,7 +637,8 @@ document.addEventListener('DOMContentLoaded', () => {
       answer:
         "In 15 minutes, we listen to your goals, map the simplest zero-jargon roadmap, and give you exact pricing and launch timelines. Zero obligation!",
       callBtn: true,
-      waDirect: 'Hi Devlok Avenue! I am ready to book my free 15-minute 1:1 discovery call.',
+      waDirect:
+        "Hi Devlok Avenue! I'm ready to book my free 15-minute 1:1 discovery call.\n• Goal: Discuss project scope, timeline & quote\n\nPlease share your available slots!",
       chips: [{ label: '← Start Over', q: '__menu__' }],
     },
     {
@@ -637,7 +646,8 @@ document.addEventListener('DOMContentLoaded', () => {
       answer:
         "Devlok Avenue (est. 2017, led by Sagar Soni) serves both local (India) and international clients worldwide across Brand Design, Websites, SaaS, Custom AI & Integrations.",
       callBtn: true,
-      waDirect: 'Hi Devlok Avenue! I would like to discuss a project with your team.',
+      waDirect:
+        "Hi Devlok Avenue! I'm reaching out via Devi.ai to discuss a new creative/digital project. What's the best time for a quick chat?",
       chips: [{ label: '← Start Over', q: '__menu__' }],
     },
   ];
@@ -876,7 +886,7 @@ document.addEventListener('DOMContentLoaded', () => {
         appendMsg(
           `Ooh, great question about "${query}"! I'm trained on Devlok Avenue's core services, so I'll hand this straight to my human team for the exact answer. Tap below to send "${query}" directly to our WhatsApp:`,
           'bot',
-          `Hi Devlok Avenue! I have a question from your website: "${query}"`,
+          `Hi Devlok Avenue! I asked Devi.ai a specific question on your website:\n• Question: "${query}"\n\nCould your team help me with this?`,
           null,
           true
         );
