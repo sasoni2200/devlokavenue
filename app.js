@@ -805,9 +805,17 @@ document.addEventListener('DOMContentLoaded', () => {
   let voiceEnabled = false;
   let userMuted = false;
   let isSpeaking = false;
+  let isThinking = false;
   let lastSpokenText = '';
   let activeRec = null;
   let listening = false;
+
+  const setMicLocked = (locked) => {
+    if (!chatMic) return;
+    chatMic.disabled = locked;
+    chatMic.style.opacity = locked ? '0.45' : '1';
+    chatMic.style.pointerEvents = locked ? 'none' : 'auto';
+  };
 
   const syncVoiceIcon = () => {
     if (!chatVoiceToggle) return;
@@ -824,15 +832,22 @@ document.addEventListener('DOMContentLoaded', () => {
       window.speechSynthesis.cancel();
     }
     isSpeaking = false;
+    setMicLocked(false);
   };
 
   const speakText = (text) => {
-    if (!voiceEnabled || !('speechSynthesis' in window)) return;
+    if (!voiceEnabled || userMuted || !('speechSynthesis' in window)) return;
     try {
-      stopSpeech();
+      if (activeRec) {
+        try { activeRec.abort(); } catch (_) {}
+      }
+      window.speechSynthesis.cancel();
       const clean = text.replace(/[\n•→]+/g, '. ').replace(/\s+/g, ' ').trim();
       if (!clean) return;
       lastSpokenText = clean.toLowerCase();
+      isSpeaking = true;
+      setMicLocked(true);
+
       const utter = new SpeechSynthesisUtterance(clean);
       utter.rate = 1.0;
       utter.pitch = 1.02;
@@ -841,19 +856,25 @@ document.addEventListener('DOMContentLoaded', () => {
       if (preferred) utter.voice = preferred;
       utter.onstart = () => {
         isSpeaking = true;
+        setMicLocked(true);
         if (activeRec) {
           try { activeRec.abort(); } catch (_) {}
         }
       };
       utter.onend = () => {
-        setTimeout(() => { isSpeaking = false; }, 250);
+        setTimeout(() => {
+          isSpeaking = false;
+          setMicLocked(false);
+        }, 350);
       };
       utter.onerror = () => {
         isSpeaking = false;
+        setMicLocked(false);
       };
       window.speechSynthesis.speak(utter);
     } catch (_) {
       isSpeaking = false;
+      setMicLocked(false);
     }
   };
 
@@ -916,6 +937,8 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     chatMic.addEventListener('click', () => {
+      if (isThinking || isSpeaking) return;
+
       if (listening && activeRec) {
         finalizeSpeech();
         return;
@@ -1104,6 +1127,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     appendMsg(displayLabel || query, 'user');
+    isThinking = true;
+    setMicLocked(true);
     const thinkingEl = appendThinking();
 
     const findBestMatch = (text) => {
@@ -1137,6 +1162,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     setTimeout(() => {
       thinkingEl.remove();
+      isThinking = false;
+      if (!voiceEnabled || userMuted) setMicLocked(false);
       if (match) {
         appendMsg(
           match.answer,
