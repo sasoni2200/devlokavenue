@@ -947,13 +947,16 @@ document.addEventListener('DOMContentLoaded', () => {
           clearTimeout(silenceTimer);
           silenceTimer = setTimeout(() => {
             if (listening) finalizeSpeech();
-          }, 1400);
+          }, 2000);
         };
 
         rec.onerror = () => resetMicUI();
         rec.onend = () => {
           if (listening) {
-            finalizeSpeech();
+            clearTimeout(silenceTimer);
+            silenceTimer = setTimeout(() => {
+              finalizeSpeech();
+            }, 600);
           } else {
             resetMicUI();
           }
