@@ -2687,3 +2687,20 @@ a {
   font-weight: 500;
   color: var(--text-secondary);
 }
+
+.voice-hint {
+  font-size: 0.76rem;
+  font-weight: 400;
+  color: var(--accent-indigo);
+  background: rgba(124, 58, 237, 0.08);
+  border: 1px solid rgba(124, 58, 237, 0.16);
+  padding: 4px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.voice-hint:hover {
+  background: rgba(124, 58, 237, 0.14);
+  transform: translateY(-1px);
+}

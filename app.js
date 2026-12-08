@@ -760,6 +760,7 @@ document.addEventListener('DOMContentLoaded', () => {
       </div>
       <div class="voice-bars" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
       <div class="voice-status-text" id="voiceStatusText">Tap mic to speak</div>
+      <button type="button" class="voice-hint" id="voiceHintBtn">Ask: "How can I get started?"</button>
     </div>
     <div class="chatbot-messages" id="chatMessages"></div>
     <div class="chatbot-chips-wrap">
@@ -772,7 +773,7 @@ document.addEventListener('DOMContentLoaded', () => {
       </button>
     </div>
     <form class="chatbot-input-row" id="chatForm">
-      <input type="text" class="chatbot-input" id="chatInput" placeholder="Ask Devi.ai anything..." autocomplete="off" />
+      <input type="text" class="chatbot-input" id="chatInput" placeholder='Ask: "How can I get started?"' autocomplete="off" />
       <button type="button" class="chatbot-mic" id="chatMic" aria-label="Speak to Devi.ai" title="Voice Input">
         <i data-lucide="mic" style="width:16px;height:16px;"></i>
       </button>
@@ -849,7 +850,12 @@ document.addEventListener('DOMContentLoaded', () => {
   const voiceOrbWrap = panel.querySelector('#voiceOrbWrap');
   const voiceOrbBtn = panel.querySelector('#voiceOrbBtn');
   const voiceStatusText = panel.querySelector('#voiceStatusText');
+  const voiceHintBtn = panel.querySelector('#voiceHintBtn');
   const modeTabs = panel.querySelectorAll('.chatbot-tab');
+
+  if (voiceHintBtn) {
+    voiceHintBtn.addEventListener('click', () => handleQuery('How can I get started?'));
+  }
 
   let chatMode = 'voice'; // Default to Voice mode on open
 
