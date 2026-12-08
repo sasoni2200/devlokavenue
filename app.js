@@ -923,6 +923,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Voice Output (SpeechSynthesis) & Voice Input (SpeechRecognition)
   const isIOS = /iPad|iPhone|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent) || isIOS;
   let iosSpeechUnlocked = false;
   const unlockIOSSpeech = () => {
     if (iosSpeechUnlocked || !('speechSynthesis' in window)) return;
@@ -1295,7 +1296,8 @@ document.addEventListener('DOMContentLoaded', () => {
       const launchRec = () => {
         if (listening || isThinking || isSpeaking || !panel.classList.contains('open')) return;
         const rec = new SpeechRec();
-        rec.lang = 'en-IN';
+        const navLang = navigator.language || '';
+        rec.lang = isSafari && !/^en[-_]in$/i.test(navLang) ? (navLang.startsWith('en') ? navLang : 'en-US') : 'en-IN';
         rec.continuous = !isIOS;
         rec.interimResults = true;
         rec.maxAlternatives = 1;
@@ -1310,6 +1312,12 @@ document.addEventListener('DOMContentLoaded', () => {
           chatMic.classList.add('is-listening');
           chatInput.placeholder = 'Listening... speak your command';
           setVoiceStageState('listening', 'Listening... speak your question');
+        };
+
+        rec.onaudiostart = () => {
+          if (listening && !latestTranscript) {
+            setVoiceStageState('listening', 'Listening... go ahead');
+          }
         };
 
         rec.onresult = (e) => {
@@ -1344,15 +1352,24 @@ document.addEventListener('DOMContentLoaded', () => {
           latestTranscript = candidate;
           if (latestTranscript) {
             chatInput.value = latestTranscript;
+            setVoiceStageState('listening', `“${latestTranscript}”`);
           }
 
           clearTimeout(silenceTimer);
           silenceTimer = setTimeout(() => {
             if (listening) finalizeSpeech();
-          }, 1500);
+          }, isSafari ? 1150 : 1500);
         };
 
-        rec.onerror = () => resetMicUI();
+        rec.onerror = (ev) => {
+          const err = ev?.error || '';
+          resetMicUI();
+          if (err === 'not-allowed' || err === 'service-not-allowed') {
+            setVoiceStageState('idle', 'Allow microphone access in Safari Settings');
+          } else if (err === 'no-speech') {
+            setVoiceStageState('idle', "Didn't catch that — tap mic to speak");
+          }
+        };
         rec.onend = () => {
           if (listening) {
             clearTimeout(silenceTimer);
@@ -1360,7 +1377,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (pendingText && !isNoiseOrFiller(pendingText, 1, false) && !isEchoOfBot(pendingText, isSpeaking)) {
               silenceTimer = setTimeout(() => {
                 finalizeSpeech();
-              }, 450);
+              }, isSafari ? 120 : 450);
             } else {
               resetMicUI();
               if (!isIOS && voiceSessionActive && chatMode === 'voice' && !userMuted && !isThinking && panel.classList.contains('open')) {

@@ -2596,6 +2596,7 @@ a {
   grid-template-columns: 1fr 1fr;
   gap: 6px;
   padding: 8px 14px;
+  flex-shrink: 0;
   border-bottom: 1px solid rgba(15, 23, 42, 0.06);
   background: rgba(255, 255, 255, 0.65);
 }
@@ -2623,7 +2624,7 @@ a {
   box-shadow: 0 4px 12px rgba(124, 58, 237, 0.22);
 }
 
-/* Top-Center Animated Voice Stage (~20% height) + 80% Response Area */
+/* Top-Center Animated Voice Stage + Scrollable Response Area */
 .voice-stage {
   display: none;
   flex-direction: column;
@@ -2631,8 +2632,9 @@ a {
   justify-content: center;
   gap: 6px;
   padding: 10px 14px;
-  flex: 0 0 20%;
-  min-height: 120px;
+  flex: 0 0 auto;
+  position: relative;
+  z-index: 2;
   border-bottom: 1px solid rgba(15, 23, 42, 0.06);
   background: radial-gradient(circle at 50% 45%, rgba(124, 58, 237, 0.08), rgba(6, 182, 212, 0.06) 55%, transparent 80%);
 }
@@ -2647,9 +2649,12 @@ a {
 }
 
 .chatbot-panel.mode-voice .chatbot-messages {
-  flex: 1 1 80%;
+  flex: 1 1 0%;
   min-height: 0;
   max-height: none;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
 }
 
 .voice-orb-wrap {
@@ -2782,10 +2787,57 @@ a {
 
 @media (max-width: 768px) {
   .chatbot-panel {
-    width: 90vw;
-    height: 85dvh;
-    max-height: 85dvh;
-    border-radius: 24px;
+    inset: 0;
+    margin: auto;
+    width: 92vw;
+    height: 86dvh;
+    max-height: 86dvh;
+    border-radius: 22px;
     z-index: 300;
+  }
+
+  .chatbot-head {
+    padding: 10px 14px;
+    flex-shrink: 0;
+  }
+
+  .chatbot-tabs {
+    padding: 6px 12px;
+  }
+
+  .voice-stage {
+    padding: 8px 12px;
+    gap: 4px;
+  }
+
+  .voice-orb-wrap {
+    width: 46px;
+    height: 46px;
+  }
+
+  .voice-orb {
+    width: 40px;
+    height: 40px;
+  }
+
+  .voice-status-text {
+    font-size: 0.76rem;
+    line-height: 1.25;
+    text-align: center;
+    max-width: 100%;
+  }
+
+  .voice-hint {
+    font-size: 0.72rem;
+    padding: 3px 10px;
+    line-height: 1.25;
+    white-space: normal;
+    text-align: center;
+    max-width: 100%;
+  }
+
+  .chatbot-panel.mode-voice .chatbot-messages {
+    min-height: 160px;
+    padding: 12px;
   }
 }
