@@ -548,14 +548,14 @@ document.addEventListener('DOMContentLoaded', () => {
     },
     {
       keywords: ['new to digital', 'scratch', 'never done', 'start from zero', 'completely new', 'beginner', 'get started', 'help me start', 'how can you help'],
-      topicName: 'Digital Starter Pack (Domain + Logo + Website + WhatsApp)',
+      topicName: 'Digital Starter Pack (Domain + Logo + AI-Ready Website)',
       askConnect: true,
       pageLink: { label: 'Browse Services →', href: 'services.html' },
       answer:
-        "We make getting started effortless! We can set up your Complete Digital Starter Pack — custom logo, mobile-first website, domain, and WhatsApp ordering in 5–7 days, or you can browse our Services page to see everything we offer. Do you want to connect with our team to get started?",
+        "We make getting started effortless! We can set up your Complete Digital Starter Pack — custom logo, mobile-first AI-ready website, domain, and Google + AI Search (GEO) visibility in 5–7 days, or you can browse our Services page to see what's trending. Do you want to connect with our team to get started?",
       chips: [
         { label: 'Yes, connect me', q: 'Yes, please connect me with your team' },
-        { label: 'See Starter Details', q: 'topic_starter_pack' },
+        { label: 'What is trending?', q: 'What is trending in the industry right now?' },
         { label: '← Change Status', q: '__menu__' },
       ],
     },
@@ -593,9 +593,22 @@ document.addEventListener('DOMContentLoaded', () => {
       askConnect: true,
       pageLink: { label: 'See Starter Roadmap →', href: 'services.html' },
       answer:
-        "All you need is your business name and what you sell — we handle domain, logo, website, and WhatsApp order links, usually launching in 5–7 days! You can check the full roadmap on our Services page. Do you want to connect with our team to kick this off?",
+        "All you need is your business name and what you sell — we handle domain, logo, modern website, and Google + AI Search (GEO) setup, usually launching in 5–7 days! You can check the full roadmap on our Services page. Do you want to connect with our team to kick this off?",
       chips: [
         { label: 'Yes, connect me', q: 'Yes, please connect me with your team' },
+        { label: '← Change Topic', q: '__menu__' },
+      ],
+    },
+    {
+      keywords: ['trending', 'trend', 'trends', '2026', 'latest', 'future', 'modern', 'industry'],
+      topicName: '2026 Trending AI, GEO & SaaS Solutions',
+      askConnect: true,
+      pageLink: { label: 'Explore Modern Services →', href: 'services.html' },
+      answer:
+        "Right now, the biggest industry trends we build for are: (1) Autonomous AI Agents & Voice/RAG Copilots, (2) Generative Engine Optimization (GEO / llms.txt) so ChatGPT, Gemini & Perplexity recommend your brand, and (3) Motion-first, Apple-smooth SaaS & Web experiences with CRM automation. Would you like to connect with our team to bring these trends to your business?",
+      chips: [
+        { label: 'Yes, connect me', q: 'Yes, please connect me with your team' },
+        { label: 'Browse Case Studies', q: 'topic_saas_b2b' },
         { label: '← Change Topic', q: '__menu__' },
       ],
     },
