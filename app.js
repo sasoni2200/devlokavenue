@@ -875,53 +875,89 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (chatMic && SpeechRec) {
+    let silenceTimer = null;
+    let finalTranscript = '';
+    let latestTranscript = '';
+
     const resetMicUI = () => {
+      clearTimeout(silenceTimer);
+      silenceTimer = null;
       listening = false;
       activeRec = null;
       chatMic.classList.remove('is-listening');
       chatInput.placeholder = 'Ask Devi.ai anything...';
     };
 
+    const finalizeSpeech = () => {
+      const text = (latestTranscript || finalTranscript).trim();
+      if (activeRec) {
+        try {
+          activeRec.stop();
+        } catch (_) {}
+      }
+      resetMicUI();
+      chatInput.value = '';
+      if (text && !isSpeaking && !isEchoOfBot(text)) {
+        handleQuery(text);
+      }
+    };
+
     chatMic.addEventListener('click', () => {
       if (listening && activeRec) {
-        try {
-          activeRec.abort();
-        } catch (_) {}
-        resetMicUI();
+        finalizeSpeech();
         return;
       }
 
       stopSpeech();
+      finalTranscript = '';
+      latestTranscript = '';
 
       setTimeout(() => {
         const rec = new SpeechRec();
         rec.lang = 'en-IN';
-        rec.continuous = false;
-        rec.interimResults = false;
+        rec.continuous = true;
+        rec.interimResults = true;
         rec.maxAlternatives = 1;
-        let handled = false;
         activeRec = rec;
 
         rec.onstart = () => {
           listening = true;
           chatMic.classList.add('is-listening');
-          chatInput.placeholder = 'Listening...';
+          chatInput.placeholder = 'Listening... speak your full question';
         };
 
         rec.onresult = (e) => {
-          if (handled || isSpeaking) return;
-          const transcript = (e.results?.[0]?.[0]?.transcript || '').trim();
-          if (!transcript || isEchoOfBot(transcript)) return;
-          handled = true;
-          try {
-            rec.stop();
-          } catch (_) {}
-          resetMicUI();
-          handleQuery(transcript);
+          if (isSpeaking) return;
+          let interim = '';
+          let rebuiltFinal = '';
+          for (let i = 0; i < e.results.length; i++) {
+            const part = e.results[i][0]?.transcript || '';
+            if (e.results[i].isFinal) {
+              rebuiltFinal += part + ' ';
+            } else {
+              interim += part;
+            }
+          }
+          finalTranscript = rebuiltFinal.trim();
+          latestTranscript = (finalTranscript + ' ' + interim).trim();
+          if (latestTranscript && !isEchoOfBot(latestTranscript)) {
+            chatInput.value = latestTranscript;
+          }
+
+          clearTimeout(silenceTimer);
+          silenceTimer = setTimeout(() => {
+            if (listening) finalizeSpeech();
+          }, 1400);
         };
 
         rec.onerror = () => resetMicUI();
-        rec.onend = () => resetMicUI();
+        rec.onend = () => {
+          if (listening) {
+            finalizeSpeech();
+          } else {
+            resetMicUI();
+          }
+        };
 
         try {
           rec.start();
