@@ -430,186 +430,172 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 7. Floating Website-Scoped Chatbot (Devi.ai) with Personality, Status Onboarding & WhatsApp Fallback
+  // 7. Devi.ai — 3-Stage Non-Looping Conversion Funnel (Qualify -> Value -> Land Customer)
   const knowledgeBase = [
+    // --- STAGE 1: QUALIFY STATUS ---
     {
       keywords: ['starting a new company', 'new company', 'new startup'],
       answer:
-        "Love that energy! Starting a new company is the best time to get your brand and web presence right from day one. What should we tackle first?",
+        "Love that energy! Starting a new company is the best time to nail your brand & web presence from day one. Which launch package fits you best?",
       inlineOpts: [
-        { label: 'Brand Identity & Logo', q: 'Tell me about Brand Identity and Logo design' },
-        { label: 'First Business Website', q: 'Tell me about Websites and Branding' },
-        { label: 'Complete Starter Launch Pack', q: 'What is included in a starter launch?' },
-        { label: 'Book Free 1:1 Launch Call', q: 'I want to book a free 1:1 launch call' },
+        { label: 'Brand Identity & Logo Kit', q: 'topic_brand_logo' },
+        { label: 'First High-Converting Website', q: 'topic_first_website' },
+        { label: 'Complete Starter Pack (Logo + Site + WhatsApp)', q: 'topic_starter_pack' },
       ],
       chips: [
-        { label: 'Brand & Logo', q: 'Tell me about Brand Identity and Logo design' },
-        { label: 'First Website', q: 'Tell me about Websites and Branding' },
-        { label: 'Book 1:1 Call', q: 'I want to book a free 1:1 launch call' },
-        { label: '← Start Over', q: '__menu__' },
+        { label: 'Book 1:1 Launch Call', q: 'action_book_call' },
+        { label: '← Change Status', q: '__menu__' },
       ],
     },
     {
       keywords: ['already established', 'established'],
       answer:
-        "Awesome — scaling an established business is my favorite kind of challenge! Which upgrade will move the needle most for you right now?",
+        "Awesome — scaling an established business is where we shine. Which high-ROI upgrade is your top priority right now?",
       inlineOpts: [
-        { label: 'SaaS Product or B2B Portal', q: 'Tell me about SaaS & B2B portals' },
-        { label: 'Custom AI Tools & Chatbots', q: 'Tell me about Custom AI tools and agents' },
-        { label: 'API, Webhook & CRM Integrations', q: 'Tell me about API and CRM integrations' },
-        { label: 'Book 1:1 Strategy Call', q: 'I want to book a free 1:1 strategy call' },
+        { label: 'SaaS Product or B2B Client Portal', q: 'topic_saas_b2b' },
+        { label: 'Custom AI Assistant & Lead Automation', q: 'topic_custom_ai' },
+        { label: 'API, Webhook & CRM Integrations', q: 'topic_integrations' },
+        { label: 'Modern Website & SEO/GEO Upgrade', q: 'topic_seo_redesign' },
       ],
       chips: [
-        { label: 'SaaS & B2B', q: 'Tell me about SaaS & B2B portals' },
-        { label: 'Custom AI', q: 'Tell me about Custom AI tools and agents' },
-        { label: 'Integrations', q: 'Tell me about API and CRM integrations' },
-        { label: '← Start Over', q: '__menu__' },
+        { label: 'Book 1:1 Strategy Call', q: 'action_book_call' },
+        { label: '← Change Status', q: '__menu__' },
       ],
     },
     {
       keywords: ['already built something', 'need an upgrade', 'upgrade', 'redesign'],
       answer:
-        "Smart move — leveling up what you already have saves time and boosts conversions fast. What's first on your upgrade list?",
+        "Smart move — leveling up what you already have boosts conversions fast. What should we upgrade first?",
       inlineOpts: [
-        { label: 'UI/UX & Modern Website Redesign', q: 'Tell me about Websites and Branding' },
-        { label: 'Speed, Technical SEO & GEO (llms.txt)', q: 'Tell me about SEO and GEO optimization' },
-        { label: 'Add AI Chatbot or Automation', q: 'Tell me about Custom AI tools and agents' },
-        { label: 'Book Free 1:1 Audit Call', q: 'I want to book a free 1:1 audit call' },
+        { label: 'UI/UX & Modern Website Redesign', q: 'topic_seo_redesign' },
+        { label: 'Add Custom AI Chatbot or Automation', q: 'topic_custom_ai' },
+        { label: 'Connect CRM, WhatsApp & Payments', q: 'topic_integrations' },
       ],
       chips: [
-        { label: 'UI/UX Redesign', q: 'Tell me about Websites and Branding' },
-        { label: 'SEO & GEO', q: 'Tell me about SEO and GEO optimization' },
-        { label: 'Add AI / Automation', q: 'Tell me about Custom AI tools and agents' },
-        { label: '← Start Over', q: '__menu__' },
+        { label: 'Book 1:1 Audit Call', q: 'action_book_call' },
+        { label: '← Change Status', q: '__menu__' },
       ],
     },
     {
       keywords: ['new to digital', 'scratch', 'never done', 'start from zero', 'completely new', 'beginner'],
       answer:
-        "Zero tech jargon, I promise! We've helped plenty of business owners go from completely offline to taking orders on WhatsApp. We handle domain, logo, website, and Google visibility end-to-end.",
+        "Zero tech jargon, I promise! We handle your domain, logo, website, WhatsApp ordering, and Google visibility end-to-end. Most first-time businesses go live in just a few days.",
       inlineOpts: [
-        { label: 'What do I need to start?', q: 'What do I need to provide to get started?' },
-        { label: 'How fast can we launch?', q: 'How fast can my first website go live?' },
-        { label: 'Book Free 1:1 Starter Call', q: 'I want to book a free 1:1 starter call' },
+        { label: 'See What You Need to Start (2 mins)', q: 'topic_starter_pack' },
+        { label: 'Book Free 1:1 Starter Call', q: 'action_book_call' },
       ],
       chips: [
-        { label: 'What do I need?', q: 'What do I need to provide to get started?' },
-        { label: 'Timeline & Launch', q: 'How fast can my first website go live?' },
-        { label: 'Book 1:1 Call', q: 'I want to book a free 1:1 starter call' },
+        { label: 'Starter Timeline', q: 'topic_starter_pack' },
+        { label: '← Change Status', q: '__menu__' },
+      ],
+    },
+
+    // --- STAGE 2 -> STAGE 3: VALUE + DIRECT CONVERSION (NO LOOPS) ---
+    {
+      keywords: ['topic_brand_logo', 'brand identity', 'logo', 'graphic'],
+      answer:
+        "We craft custom logo systems, color palettes, brand guidelines, pitch decks, and social creatives built for instant recall. Ready to lock in your brand look?",
+      callBtn: true,
+      waDirect: 'Hi Devlok Avenue! Devi.ai recommended Brand Identity & Logo Design — I would like a custom quote.',
+      chips: [
+        { label: 'What happens on the 1:1 call?', q: 'action_call_info' },
+        { label: '← Change Topic', q: '__menu__' },
+      ],
+    },
+    {
+      keywords: ['topic_first_website', 'first business website', 'website', 'web'],
+      answer:
+        "We build Apple-smooth, mobile-first websites with GSAP animations, Technical SEO, and direct WhatsApp/Call lead funnels so visitors convert from day one.",
+      callBtn: true,
+      waDirect: 'Hi Devlok Avenue! I want to launch a high-converting website and get a custom quote.',
+      chips: [
+        { label: 'What happens on the 1:1 call?', q: 'action_call_info' },
+        { label: '← Change Topic', q: '__menu__' },
+      ],
+    },
+    {
+      keywords: ['topic_starter_pack', 'starter pack', 'provide', 'need to start', 'how fast', 'timeline', 'launch'],
+      answer:
+        "All you need is your business name and what you sell! We handle domain, logo, website, and WhatsApp order links — most starter launches go live in 5–7 days.",
+      callBtn: true,
+      waDirect: 'Hi Devlok Avenue! I want the Complete Digital Starter Pack (Domain + Logo + Website + WhatsApp).',
+      chips: [
+        { label: 'What happens on the 1:1 call?', q: 'action_call_info' },
+        { label: '← Change Topic', q: '__menu__' },
+      ],
+    },
+    {
+      keywords: ['topic_saas_b2b', 'b2b', 'saas', 'case', 'study', 'studies', 'portal', 'enterprise', 'fintech', 'dashboard'],
+      answer:
+        "We engineer multi-tenant SaaS MVPs, FinTech underwriting portals (42% faster turnaround), and B2B ordering suites (+68% self-serve orders) with RBAC & Stripe/Razorpay billing.",
+      callBtn: true,
+      waDirect: 'Hi Devlok Avenue! I want to discuss a SaaS product or B2B portal and request a demo/quote.',
+      chips: [
+        { label: 'What happens on the 1:1 call?', q: 'action_call_info' },
+        { label: '← Change Topic', q: '__menu__' },
+      ],
+    },
+    {
+      keywords: ['topic_custom_ai', 'ai', 'bot', 'agent', 'rag', 'copilot'],
+      answer:
+        "We build domain-scoped RAG AI chatbots (like me!), AI lead qualifiers, and multi-agent workflows trained strictly on your business data with WhatsApp handoff.",
+      callBtn: true,
+      waDirect: 'Hi Devlok Avenue! I want to build a Custom AI Chatbot or AI Automation for my business.',
+      chips: [
+        { label: 'What happens on the 1:1 call?', q: 'action_call_info' },
+        { label: '← Change Topic', q: '__menu__' },
+      ],
+    },
+    {
+      keywords: ['topic_integrations', 'integration', 'integrations', 'api', 'webhook', 'crm', 'n8n', 'zapier', 'razorpay', 'stripe'],
+      answer:
+        "We eliminate manual data entry by connecting WhatsApp Business API, Razorpay/Stripe, HubSpot/Zoho CRM, and n8n/Make/Zapier pipelines seamlessly.",
+      callBtn: true,
+      waDirect: 'Hi Devlok Avenue! I need API, CRM, Payment, or WhatsApp Automation integrations.',
+      chips: [
+        { label: 'What happens on the 1:1 call?', q: 'action_call_info' },
+        { label: '← Change Topic', q: '__menu__' },
+      ],
+    },
+    {
+      keywords: ['topic_seo_redesign', 'seo', 'geo', 'llms', 'video', 'social', 'marketing'],
+      answer:
+        "We upgrade UI/UX for higher conversions, optimize Technical SEO + Schema + GEO (llms.txt) for Google & AI search, and craft high-retention Reels & ad creatives.",
+      callBtn: true,
+      waDirect: 'Hi Devlok Avenue! I want to upgrade my UI/UX, SEO/GEO, or social growth.',
+      chips: [
+        { label: 'What happens on the 1:1 call?', q: 'action_call_info' },
+        { label: '← Change Topic', q: '__menu__' },
+      ],
+    },
+
+    // --- STAGE 3: DIRECT CONVERSION & INFO ---
+    {
+      keywords: ['action_book_call', '1:1', 'call', 'demo', 'book', 'schedule', 'contact', 'email', 'mail', 'phone', 'whatsapp', 'number', 'order', 'hire', 'quote', 'price', 'pricing'],
+      answer:
+        "Let's get you started! Tap below to call us directly for a free 15-minute 1:1 strategy session (+919131685929) or send your brief on WhatsApp for a same-day quote.",
+      callBtn: true,
+      waDirect: 'Hi Devlok Avenue! I would like to book a free 15-minute 1:1 discovery call.',
+      chips: [
+        { label: 'What happens on the call?', q: 'action_call_info' },
         { label: '← Start Over', q: '__menu__' },
       ],
     },
     {
-      keywords: ['provide', 'need to start', 'how fast', 'timeline', 'launch', 'starter launch'],
+      keywords: ['action_call_info', 'what happens'],
       answer:
-        'Just share your business name, what you sell, and your contact number on a 15-min 1:1 call. Most starter websites & brand kits launch within days!',
-      chips: [
-        { label: 'Book Free 1:1 Call', q: 'I want to book a free 1:1 call' },
-        { label: 'Explore Services', q: 'What services do you offer?' },
-        { label: '← Start Over', q: '__menu__' },
-      ],
+        "In 15 minutes, we listen to your goals, map the simplest zero-jargon roadmap, and give you exact pricing and launch timelines. Zero obligation!",
+      callBtn: true,
+      waDirect: 'Hi Devlok Avenue! I am ready to book my free 15-minute 1:1 discovery call.',
+      chips: [{ label: '← Start Over', q: '__menu__' }],
     },
     {
-      keywords: ['service', 'services', 'offer', 'explore'],
+      keywords: ['founder', 'owner', 'sagar', 'soni', 'about', 'who', '2017', 'since', 'service', 'services', 'social', 'youtube', 'instagram', 'facebook', 'contra', 'location', 'international', 'global'],
       answer:
-        'Since 2017, Devlok Avenue offers full-stack solutions across 3 pillars: Brand/UI/UX/Video, Web/E-Commerce/SaaS, and Custom AI Tools, Integrations & SEO.',
-      chips: [
-        { label: 'SaaS & B2B Portals', q: 'Tell me about SaaS & B2B portals' },
-        { label: 'Custom AI & Agents', q: 'Tell me about Custom AI tools and agents' },
-        { label: 'Websites & Branding', q: 'Tell me about Websites and Branding' },
-        { label: 'API & CRM Integrations', q: 'Tell me about API and CRM integrations' },
-        { label: '← Start Over', q: '__menu__' },
-      ],
-    },
-    {
-      keywords: ['ai', 'bot', 'agent', 'rag', 'copilot'],
-      answer:
-        'We build domain-scoped RAG chatbots, AI lead-qualification copilots, and multi-agent workflow centers trained strictly on your business data.',
-      chips: [
-        { label: 'AI Chatbot for My Site', q: 'How does an AI chatbot for my website work?' },
-        { label: 'WhatsApp AI Automation', q: 'Can you connect AI to WhatsApp?' },
-        { label: 'Book AI Discovery Call', q: 'I want to book a 1:1 call for Custom AI' },
-        { label: '← Start Over', q: '__menu__' },
-      ],
-    },
-    {
-      keywords: ['integration', 'integrations', 'api', 'webhook', 'crm', 'n8n', 'zapier', 'razorpay', 'stripe', 'connect ai'],
-      answer:
-        'We integrate WhatsApp Business API, Razorpay/Stripe payments, HubSpot/Zoho CRM, n8n/Make/Zapier automations, and custom REST/GraphQL pipelines.',
-      chips: [
-        { label: 'Book Integration Call', q: 'I want to book a 1:1 call for Integrations' },
-        { label: 'See B2B Case Studies', q: 'Tell me about B2B & SaaS case studies' },
-        { label: '← Start Over', q: '__menu__' },
-      ],
-    },
-    {
-      keywords: ['b2b', 'saas', 'case', 'study', 'studies', 'portal', 'enterprise', 'fintech', 'dashboard', 'white-label'],
-      answer:
-        'We engineer multi-tenant SaaS MVPs, FinTech underwriting portals, B2B wholesale ordering suites, and white-label analytics platforms with RBAC and billing.',
-      chips: [
-        { label: 'FinTech & CRM Systems', q: 'What FinTech and CRM systems have you built?' },
-        { label: 'Request Live Demo', q: 'I want to request a live demo or 1:1 call' },
-        { label: '← Start Over', q: '__menu__' },
-      ],
-    },
-    {
-      keywords: ['fintech', 'crm systems', 'built'],
-      answer:
-        'Our anonymized case studies include an underwriting portal that cut loan turnaround by 42%, an omnichannel B2B ordering suite (+68% self-serve orders), and an automated WhatsApp CRM.',
-      chips: [
-        { label: 'Book 1:1 Call', q: 'I want to book a free 1:1 call' },
-        { label: '← Start Over', q: '__menu__' },
-      ],
-    },
-    {
-      keywords: ['design', 'logo', 'graphic', 'website', 'web', 'video', 'edit', 'social', 'branding', 'seo', 'geo'],
-      answer:
-        'We craft brand guidelines, Figma design systems, Apple-smooth GSAP + Lenis websites, high-retention Reels/YouTube edits, and technical SEO + GEO (llms.txt).',
-      chips: [
-        { label: 'New to Digital?', q: 'I am completely new to digital' },
-        { label: 'Book Free 1:1 Call', q: 'I want to book a free 1:1 call' },
-        { label: '← Start Over', q: '__menu__' },
-      ],
-    },
-    {
-      keywords: ['founder', 'owner', 'sagar', 'soni', 'about', 'who', '2017', 'since'],
-      answer:
-        'Devlok Avenue (est. 2017 in Champa, Chhattisgarh) is founded and led by Sagar Soni, overseeing brand design, web engineering, B2B/SaaS solutions, and creative direction.',
-      chips: [
-        { label: 'Explore Services', q: 'What services do you offer?' },
-        { label: 'Book 1:1 Call', q: 'I want to book a free 1:1 call' },
-        { label: '← Start Over', q: '__menu__' },
-      ],
-    },
-    {
-      keywords: ['1:1', 'call', 'demo', 'book', 'schedule', 'contact', 'email', 'mail', 'phone', 'whatsapp', 'number', 'order', 'hire', 'quote', 'price', 'pricing'],
-      answer:
-        'Book a free 15-minute 1:1 discovery call at +919131685929, message us on WhatsApp (+919131685929), or email devlokavenue@gmail.com for a custom quote.',
-      waDirect: true,
-      chips: [
-        { label: 'What happens on the call?', q: 'What happens on the 1:1 discovery call?' },
-        { label: 'Explore Services', q: 'What services do you offer?' },
-        { label: '← Start Over', q: '__menu__' },
-      ],
-    },
-    {
-      keywords: ['what happens'],
-      answer:
-        'On the 15-minute 1:1 call, we listen to your goals, recommend the simplest roadmap (zero jargon), and share clear pricing and launch timelines.',
-      waDirect: true,
-      chips: [
-        { label: 'New to Digital?', q: 'I am completely new to digital' },
-        { label: '← Start Over', q: '__menu__' },
-      ],
-    },
-    {
-      keywords: ['social', 'youtube', 'instagram', 'facebook', 'contra', 'linkedin', 'location', 'where', 'champa', 'international', 'global', 'worldwide', 'local'],
-      answer:
-        'Based in India and serving both local and international clients worldwide! Follow @devlokavenue on YouTube, @devlok_av on Instagram, devlokav on Facebook, and contra.com/devlokavenue.',
-      chips: [
-        { label: 'Book 1:1 Call', q: 'I want to book a free 1:1 call' },
-        { label: '← Start Over', q: '__menu__' },
-      ],
+        "Devlok Avenue (est. 2017, led by Sagar Soni) serves both local (India) and international clients worldwide across Brand Design, Websites, SaaS, Custom AI & Integrations.",
+      callBtn: true,
+      waDirect: 'Hi Devlok Avenue! I would like to discuss a project with your team.',
+      chips: [{ label: '← Start Over', q: '__menu__' }],
     },
   ];
 
@@ -738,7 +724,7 @@ document.addEventListener('DOMContentLoaded', () => {
   fab.addEventListener('click', () => toggleChat());
   chatClose.addEventListener('click', () => toggleChat(false));
 
-  const appendMsg = (text, sender, waQuery = null, inlineOpts = null) => {
+  const appendMsg = (text, sender, waQuery = null, inlineOpts = null, callBtn = false) => {
     const div = document.createElement('div');
     div.className = `chat-msg ${sender}`;
     div.textContent = text;
@@ -755,15 +741,26 @@ document.addEventListener('DOMContentLoaded', () => {
       });
       div.appendChild(optsWrap);
     }
-    if (waQuery) {
-      const link = document.createElement('a');
-      link.className = 'chat-wa-btn';
-      link.href = `https://wa.me/919131685929?text=${encodeURIComponent(`Hi Devlok Avenue! ${waQuery}`)}`;
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
-      link.textContent = 'Send to WhatsApp (+919131685929) →';
-      div.appendChild(document.createElement('br'));
-      div.appendChild(link);
+    if (callBtn || waQuery) {
+      const actionsWrap = document.createElement('div');
+      actionsWrap.style.marginTop = '6px';
+      if (callBtn) {
+        const callLink = document.createElement('a');
+        callLink.className = 'chat-call-btn';
+        callLink.href = 'tel:+919131685929';
+        callLink.textContent = 'Book 1:1 Call (+919131685929)';
+        actionsWrap.appendChild(callLink);
+      }
+      if (waQuery) {
+        const link = document.createElement('a');
+        link.className = 'chat-wa-btn';
+        link.href = `https://wa.me/919131685929?text=${encodeURIComponent(waQuery)}`;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = 'Get Quote on WhatsApp →';
+        actionsWrap.appendChild(link);
+      }
+      div.appendChild(actionsWrap);
     }
     chatMessages.appendChild(div);
     chatMessages.scrollTop = chatMessages.scrollHeight;
@@ -827,18 +824,20 @@ document.addEventListener('DOMContentLoaded', () => {
         appendMsg(
           match.answer,
           'bot',
-          match.waDirect ? 'I want to book a 1:1 discovery call.' : null,
-          match.inlineOpts || null
+          match.waDirect || null,
+          match.inlineOpts || null,
+          Boolean(match.callBtn)
         );
         renderChips(match.chips || defaultChips);
       } else {
         appendMsg(
           `Ooh, great question about "${query}"! I'm trained on Devlok Avenue's core services, so I'll hand this straight to my human team for the exact answer. Tap below to send "${query}" directly to our WhatsApp:`,
           'bot',
-          `I have a question from your website: "${query}"`
+          `Hi Devlok Avenue! I have a question from your website: "${query}"`,
+          null,
+          true
         );
         renderChips([
-          { label: 'Book 1:1 Call', q: 'I want to book a free 1:1 call' },
           { label: '← Start Over', q: '__menu__' },
         ]);
       }
