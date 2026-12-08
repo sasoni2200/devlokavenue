@@ -51,7 +51,8 @@
 html {
   scroll-behavior: auto;
   font-size: 16px;
-  overflow-x: hidden;
+  overflow-x: clip;
+  max-width: 100%;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -63,9 +64,29 @@ body {
   background-color: var(--bg-base);
   line-height: 1.65;
   letter-spacing: -0.005em;
-  overflow-x: hidden;
+  overflow-x: clip;
+  max-width: 100%;
   min-height: 100vh;
   position: relative;
+}
+
+main,
+section,
+.container {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.hero-grid > *,
+.order-panel > *,
+.founder-hero-card > *,
+.bento-grid > *,
+.services-grid > *,
+.case-studies-grid > *,
+.pricing-grid > *,
+.timeline-grid > * {
+  min-width: 0;
+  max-width: 100%;
 }
 
 /* ==========================================================================
@@ -1208,7 +1229,7 @@ a {
   .hero-grid,
   .order-panel,
   .founder-hero-card {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .services-grid {
@@ -1221,7 +1242,7 @@ a {
 
   .bento-grid,
   .timeline-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .founder-photo-wrap {
@@ -1426,10 +1447,18 @@ a {
     justify-content: center;
   }
 
+  .eyebrow {
+    max-width: 100%;
+    font-size: 0.72rem;
+    padding: 5px 12px;
+    white-space: normal;
+  }
+
   .hero-metrics {
     display: flex;
     flex-wrap: nowrap;
     overflow-x: auto;
+    max-width: 100%;
     gap: 8px;
     scrollbar-width: none;
   }
