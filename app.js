@@ -803,24 +803,34 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Voice Output (SpeechSynthesis) & Voice Input (SpeechRecognition)
   let voiceEnabled = false;
+  const syncVoiceIcon = () => {
+    if (!chatVoiceToggle) return;
+    chatVoiceToggle.classList.toggle('active', voiceEnabled);
+    chatVoiceToggle.innerHTML = `<i data-lucide="${voiceEnabled ? 'volume-2' : 'volume-x'}" style="width:15px;height:15px;"></i>`;
+    createIcons({ icons: { Volume2, VolumeX } });
+  };
+  syncVoiceIcon();
+
   const speakText = (text) => {
     if (!voiceEnabled || !('speechSynthesis' in window)) return;
-    window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(text.replace(/[\n•→]/g, ' '));
-    utter.rate = 1.02;
-    utter.pitch = 1.04;
-    const voices = window.speechSynthesis.getVoices();
-    const preferred = voices.find((v) => /en/i.test(v.lang) && /female|samantha|karen|google/i.test(v.name));
-    if (preferred) utter.voice = preferred;
-    window.speechSynthesis.speak(utter);
+    try {
+      window.speechSynthesis.cancel();
+      const clean = text.replace(/[\n•→]+/g, '. ').replace(/\s+/g, ' ').trim();
+      if (!clean) return;
+      const utter = new SpeechSynthesisUtterance(clean);
+      utter.rate = 1.0;
+      utter.pitch = 1.02;
+      const voices = window.speechSynthesis.getVoices();
+      const preferred = voices.find((v) => /en/i.test(v.lang) && /female|samantha|karen|google/i.test(v.name));
+      if (preferred) utter.voice = preferred;
+      window.speechSynthesis.speak(utter);
+    } catch (_) {}
   };
 
   if (chatVoiceToggle) {
     chatVoiceToggle.addEventListener('click', () => {
       voiceEnabled = !voiceEnabled;
-      chatVoiceToggle.classList.toggle('active', voiceEnabled);
-      chatVoiceToggle.innerHTML = `<i data-lucide="${voiceEnabled ? 'volume-2' : 'volume-x'}" style="width:15px;height:15px;"></i>`;
-      createIcons({ icons: { Volume2, VolumeX } });
+      syncVoiceIcon();
       if (!voiceEnabled && 'speechSynthesis' in window) {
         window.speechSynthesis.cancel();
       }
@@ -829,43 +839,62 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (chatMic && SpeechRec) {
-    const rec = new SpeechRec();
-    rec.lang = 'en-IN';
-    rec.interimResults = false;
-    rec.maxAlternatives = 1;
+    let activeRec = null;
     let listening = false;
 
-    rec.onstart = () => {
-      listening = true;
-      chatMic.classList.add('is-listening');
-      chatInput.placeholder = 'Listening...';
-    };
-    rec.onend = () => {
+    const resetMicUI = () => {
       listening = false;
+      activeRec = null;
       chatMic.classList.remove('is-listening');
       chatInput.placeholder = 'Ask Devi.ai anything...';
-    };
-    rec.onerror = () => {
-      listening = false;
-      chatMic.classList.remove('is-listening');
-      chatInput.placeholder = 'Ask Devi.ai anything...';
-    };
-    rec.onresult = (e) => {
-      const transcript = e.results[0]?.[0]?.transcript;
-      if (transcript) {
-        voiceEnabled = true;
-        if (chatVoiceToggle) chatVoiceToggle.classList.add('active');
-        handleQuery(transcript);
-      }
     };
 
     chatMic.addEventListener('click', () => {
-      if (listening) {
-        rec.stop();
-      } else {
+      if (listening && activeRec) {
         try {
-          rec.start();
+          activeRec.abort();
         } catch (_) {}
+        resetMicUI();
+        return;
+      }
+
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+
+      const rec = new SpeechRec();
+      rec.lang = 'en-IN';
+      rec.continuous = false;
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+      let handled = false;
+      activeRec = rec;
+
+      rec.onstart = () => {
+        listening = true;
+        chatMic.classList.add('is-listening');
+        chatInput.placeholder = 'Listening...';
+      };
+
+      rec.onresult = (e) => {
+        if (handled) return;
+        const transcript = (e.results?.[0]?.[0]?.transcript || '').trim();
+        if (!transcript) return;
+        handled = true;
+        try {
+          rec.stop();
+        } catch (_) {}
+        resetMicUI();
+        handleQuery(transcript);
+      };
+
+      rec.onerror = () => resetMicUI();
+      rec.onend = () => resetMicUI();
+
+      try {
+        rec.start();
+      } catch (_) {
+        resetMicUI();
       }
     });
   } else if (chatMic) {
