@@ -10,7 +10,7 @@
 - **Founder:** Sagar Soni *(Keep bio focused strictly on Devlok Avenue; do NOT reference external employers or unrelated job history.)*
 - **Live Domain:** `https://devlokavenue.in`
 - **Primary WhatsApp / Phone:** `+919131685929` (`https://wa.me/919131685929`, `tel:+919131685929`)
-- **Primary Email:** `hello@devlokavenue.in`
+- **Primary Email:** `devlokavenue@gmail.com`
 - **Core Positioning:**
   - Helping local businesses go digital from zero (Brand Identity, Websites, AI & Automation)
   - Helping B2B/SaaS companies worldwide ship standout brands, high-converting websites, Custom AI Tools & Agents, and CRM/Webhook systems
