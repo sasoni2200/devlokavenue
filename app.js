@@ -36,6 +36,7 @@ import {
   ShoppingBag,
   LayoutGrid,
   Search,
+  ChevronDown,
 } from 'lucide';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -153,6 +154,7 @@ document.addEventListener('DOMContentLoaded', () => {
       ShoppingBag,
       LayoutGrid,
       Search,
+      ChevronDown,
     },
   });
 
@@ -912,5 +914,16 @@ document.addEventListener('DOMContentLoaded', () => {
     const val = chatInput.value;
     chatInput.value = '';
     handleQuery(val);
+  });
+
+  // 8. FAQ Accordion
+  document.querySelectorAll('.faq-trigger').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const item = btn.closest('.faq-item');
+      if (!item) return;
+      const isOpen = item.classList.contains('open');
+      document.querySelectorAll('.faq-item').forEach((el) => el.classList.remove('open'));
+      if (!isOpen) item.classList.add('open');
+    });
   });
 });
