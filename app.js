@@ -364,12 +364,12 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('.hover-lift').forEach((card) => {
       card.addEventListener('mousemove', (e) => {
         const r = card.getBoundingClientRect();
-        const rx = ((e.clientY - r.top) / r.height - 0.5) * -6;
-        const ry = ((e.clientX - r.left) / r.width - 0.5) * 6;
+        const rx = ((e.clientY - r.top) / r.height - 0.5) * -3;
+        const ry = ((e.clientX - r.left) / r.width - 0.5) * 3;
         gsap.to(card, {
           rotateX: rx,
           rotateY: ry,
-          transformPerspective: 900,
+          transformPerspective: 1000,
           duration: 0.35,
           ease: 'power2.out',
         });
