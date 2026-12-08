@@ -922,6 +922,19 @@ document.addEventListener('DOMContentLoaded', () => {
   }, 3000);
 
   // Voice Output (SpeechSynthesis) & Voice Input (SpeechRecognition)
+  const isIOS = /iPad|iPhone|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  let iosSpeechUnlocked = false;
+  const unlockIOSSpeech = () => {
+    if (iosSpeechUnlocked || !('speechSynthesis' in window)) return;
+    try {
+      const warm = new SpeechSynthesisUtterance(' ');
+      warm.volume = 0;
+      warm.rate = 10;
+      window.speechSynthesis.speak(warm);
+      iosSpeechUnlocked = true;
+    } catch (_) {}
+  };
+
   let voiceEnabled = true;
   let userMuted = false;
   let voiceSessionActive = false;
@@ -1018,9 +1031,12 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   let speechToken = 0;
+  let speechWatchdog = null;
   const stopSpeech = () => {
     speechToken++;
-    if ('speechSynthesis' in window) {
+    clearTimeout(speechWatchdog);
+    speechWatchdog = null;
+    if ('speechSynthesis' in window && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) {
       window.speechSynthesis.cancel();
     }
     isSpeaking = false;
@@ -1058,6 +1074,25 @@ document.addEventListener('DOMContentLoaded', () => {
       .trim();
   };
 
+  const splitSpeechChunks = (text) => {
+    if (!isIOS || text.length <= 165) return [text];
+    const parts = text.match(/[^.!?]+[.!?]*/g) || [text];
+    const chunks = [];
+    let current = '';
+    parts.forEach((p) => {
+      const trimmed = p.trim();
+      if (!trimmed) return;
+      if ((current + ' ' + trimmed).trim().length <= 165) {
+        current = (current + ' ' + trimmed).trim();
+      } else {
+        if (current) chunks.push(current);
+        current = trimmed;
+      }
+    });
+    if (current) chunks.push(current);
+    return chunks.length > 0 ? chunks : [text];
+  };
+
   const speakText = (text) => {
     if (!voiceEnabled || userMuted || !('speechSynthesis' in window)) return;
     try {
@@ -1067,7 +1102,10 @@ document.addEventListener('DOMContentLoaded', () => {
         try { activeRec.abort(); } catch (_) {}
         activeRec = null;
       }
-      window.speechSynthesis.cancel();
+      const wasBusy = window.speechSynthesis.speaking || window.speechSynthesis.pending;
+      if (wasBusy) {
+        window.speechSynthesis.cancel();
+      }
       const clean = formatForSpeech(text);
       if (!clean) return;
 
@@ -1076,49 +1114,77 @@ document.addEventListener('DOMContentLoaded', () => {
       setMicLocked(false);
 
       const currentToken = ++speechToken;
-      // Speak as one smooth utterance (avoid choppy restarts between sentences)
-      const voice = pickNaturalVoice();
-      const utter = new SpeechSynthesisUtterance(clean);
-      utter.lang = voice ? voice.lang : 'en-IN';
-      if (voice) utter.voice = voice;
-      const isNeural = voice && /natural|neural|online|premium|enhanced|multilingual|siri/i.test(voice.name);
-      // Preserve studio prosody on neural models; add gentle warmth on standard voices
-      utter.rate = 1.0;
-      utter.pitch = isNeural ? 1.0 : 1.06;
-      utter.volume = 0.98;
-
-      utter.onstart = () => {
-        if (currentToken !== speechToken) return;
-        isSpeaking = true;
-        setMicLocked(false);
-        setVoiceStageState('speaking', 'Devi.ai is speaking... (tap mic to interrupt)');
-        if (activeRec) {
-          listening = false;
-          try { activeRec.abort(); } catch (_) {}
-          activeRec = null;
+      clearTimeout(speechWatchdog);
+      speechWatchdog = setTimeout(() => {
+        if (currentToken === speechToken && isSpeaking) {
+          isSpeaking = false;
+          setMicLocked(false);
+          setVoiceStageState('idle', 'Tap mic to speak');
         }
-      };
-      utter.onend = () => {
-        // Wait 650ms for speaker reverb tail to clear before re-opening the mic
-        setTimeout(() => {
+      }, Math.max(8000, clean.length * 100));
+
+      const voice = pickNaturalVoice();
+      const isNeural = voice && /natural|neural|online|premium|enhanced|multilingual|siri/i.test(voice.name);
+      const chunks = splitSpeechChunks(clean);
+
+      const speakChunk = (idx) => {
+        if (currentToken !== speechToken) return;
+        if (idx >= chunks.length) {
+          clearTimeout(speechWatchdog);
+          setTimeout(() => {
+            if (currentToken === speechToken) {
+              isSpeaking = false;
+              setMicLocked(false);
+              setVoiceStageState('idle', 'Tap mic to speak');
+              if (!isIOS && voiceSessionActive && chatMode === 'voice' && !userMuted && panel.classList.contains('open') && !listening) {
+                startListening(true);
+              }
+            }
+          }, 650);
+          return;
+        }
+
+        const utter = new SpeechSynthesisUtterance(chunks[idx]);
+        utter.lang = voice ? voice.lang : 'en-IN';
+        if (voice) utter.voice = voice;
+        utter.rate = 1.0;
+        utter.pitch = isNeural ? 1.0 : 1.06;
+        utter.volume = 0.98;
+
+        utter.onstart = () => {
+          if (currentToken !== speechToken) return;
+          isSpeaking = true;
+          setMicLocked(false);
+          setVoiceStageState('speaking', 'Devi.ai is speaking... (tap mic to interrupt)');
+          if (activeRec) {
+            listening = false;
+            try { activeRec.abort(); } catch (_) {}
+            activeRec = null;
+          }
+        };
+        utter.onend = () => {
+          if (currentToken !== speechToken) return;
+          speakChunk(idx + 1);
+        };
+        utter.onerror = () => {
           if (currentToken === speechToken) {
+            clearTimeout(speechWatchdog);
             isSpeaking = false;
             setMicLocked(false);
             setVoiceStageState('idle', 'Tap mic to speak');
-            if (voiceSessionActive && chatMode === 'voice' && !userMuted && panel.classList.contains('open') && !listening) {
-              startListening();
-            }
           }
-        }, 650);
+        };
+        window.speechSynthesis.speak(utter);
       };
-      utter.onerror = () => {
-        if (currentToken === speechToken) {
-          isSpeaking = false;
-          setMicLocked(false);
-        }
-      };
-      window.speechSynthesis.speak(utter);
+
+      // On iOS, calling cancel() and speak() in the exact same tick can drop the utterance
+      if (isIOS && wasBusy) {
+        setTimeout(() => speakChunk(0), 60);
+      } else {
+        speakChunk(0);
+      }
     } catch (_) {
+      clearTimeout(speechWatchdog);
       isSpeaking = false;
       setMicLocked(false);
     }
@@ -1210,7 +1276,7 @@ document.addEventListener('DOMContentLoaded', () => {
         stopSpeech();
         voiceSessionActive = true;
         setVoiceStageState('listening', 'Listening... ask your next question');
-        startListening();
+        startListening(true);
         return;
       }
       stopSpeech();
@@ -1221,16 +1287,16 @@ document.addEventListener('DOMContentLoaded', () => {
       handleQuery(text);
     };
 
-    startListening = () => {
+    startListening = (immediate = false) => {
       if (listening || isThinking || isSpeaking || !panel.classList.contains('open')) return;
       finalTranscript = '';
       latestTranscript = '';
 
-      setTimeout(() => {
+      const launchRec = () => {
         if (listening || isThinking || isSpeaking || !panel.classList.contains('open')) return;
         const rec = new SpeechRec();
         rec.lang = 'en-IN';
-        rec.continuous = true;
+        rec.continuous = !isIOS;
         rec.interimResults = true;
         rec.maxAlternatives = 1;
         activeRec = rec;
@@ -1297,8 +1363,8 @@ document.addEventListener('DOMContentLoaded', () => {
               }, 450);
             } else {
               resetMicUI();
-              if (voiceSessionActive && chatMode === 'voice' && !userMuted && !isThinking && panel.classList.contains('open')) {
-                startListening();
+              if (!isIOS && voiceSessionActive && chatMode === 'voice' && !userMuted && !isThinking && panel.classList.contains('open')) {
+                startListening(true);
               }
             }
           } else {
@@ -1311,15 +1377,22 @@ document.addEventListener('DOMContentLoaded', () => {
         } catch (_) {
           resetMicUI();
         }
-      }, 280);
+      };
+
+      if (immediate) {
+        launchRec();
+      } else {
+        setTimeout(launchRec, 280);
+      }
     };
 
     const handleMicTap = () => {
+      unlockIOSSpeech();
       if (isThinking) return;
       if (isSpeaking) {
         stopSpeech();
         voiceSessionActive = true;
-        startListening();
+        startListening(false);
         return;
       }
       if (listening && activeRec) {
@@ -1327,7 +1400,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
       voiceSessionActive = true;
-      startListening();
+      startListening(true);
     };
 
     chatMic.addEventListener('click', handleMicTap);
@@ -1361,7 +1434,7 @@ document.addEventListener('DOMContentLoaded', () => {
         voiceEnabled = true;
         syncVoiceIcon();
       }
-      startListening();
+      startListening(true);
     }
   };
 
@@ -1387,6 +1460,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const isOpen = typeof forceOpen === 'boolean' ? forceOpen : !panel.classList.contains('open');
     panel.classList.toggle('open', isOpen);
     if (isOpen) {
+      unlockIOSSpeech();
       if (document.body.contains(teaser)) hideTeaser();
       gsap.fromTo(panel, { y: 16, opacity: 0, scale: 0.96 }, { y: 0, opacity: 1, scale: 1, duration: 0.35, ease: 'expo.out' });
       applyHint();
@@ -1486,6 +1560,7 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   const handleQuery = (raw, displayLabel = null) => {
+    unlockIOSSpeech();
     const query = raw.trim();
     if (!query) return;
 
@@ -1556,9 +1631,13 @@ document.addEventListener('DOMContentLoaded', () => {
       pendingConnectTopic = null;
       const waText = `Hi Devlok Avenue! I chatted with Devi.ai and would like to connect with your team about:\n• Topic: ${pendingTopicForRedirect}\n\nPlease share next steps and pricing!`;
       const waUrl = `https://wa.me/919131685929?text=${encodeURIComponent(waText)}`;
-      const waWin = window.open(waUrl, '_blank', 'noopener,noreferrer');
-      if (!waWin || waWin.closed || typeof waWin.closed === 'undefined') {
+      if (isIOS) {
         window.location.href = waUrl;
+      } else {
+        const waWin = window.open(waUrl, '_blank', 'noopener,noreferrer');
+        if (!waWin || waWin.closed || typeof waWin.closed === 'undefined') {
+          window.location.href = waUrl;
+        }
       }
     }
 
